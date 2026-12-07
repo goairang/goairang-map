@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아이랑고 지도 시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 담백한 잡지 같은 나들이 기록장
+   IDEA: 여행 가방에 붙이는 스탬프 지도 — 실제 지도 위에 아이랑고 핀과 도장
+   PICTURE: 손가락으로 벌리고 끌 수 있는 지도, 위에는 이번 주 소식 띠
+   COLOUR and TYPE: 아이보리 바탕, 진갈색 글씨, 마카 노랑·분홍·민트 / Gowun Batang + Gaegu + Gowun Dodum
+   LAYOUT: 제호·진행률 → 이번 주 띠 → 큰 지도 → 목록, 누르면 아래에서 카드 */
+:root{color-scheme:light dark;--bg:light-dark(#FBF6EC,#221913);--card:light-dark(#fffdf8,#2d221a);--ink:light-dark(#3A2418,#f3e8d8);--sub:light-dark(#6B4A3A,#cbb59f);--line:light-dark(#e7dccb,#4a3a2e);--sea:light-dark(#cfe8fb,#1d3347);--land:light-dark(#fff7e6,#2b2119);--hill:light-dark(#dff3e3,#26352a);--soft:light-dark(#fff3dc,#3a2c1f);--yel:#F6A400;--org:#F59A3C;--stamp:#E2577A;--pink:#F6A3C4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(4vw,14px) 110px}
+.sample{font-size:13px;color:var(--sub)}
+.btn{font:700 15px "Gowun Dodum";min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.sianbar{background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.5;margin-bottom:14px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font:700 15px "Gaegu";letter-spacing:2px;color:var(--sub)}
+h1{font:700 clamp(30px,6vw,44px)/1.08 "Gowun Batang",serif;margin:4px 0 0;text-wrap:balance}
+.prog{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 16px;min-width:220px;flex:1;max-width:340px}
+.prog b{font:700 32px/1 "Gowun Batang",serif}
+.bar{height:12px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--yel) 0 10px,var(--org) 10px 20px);transition:width .5s}
+.prog small{display:block;color:var(--sub);font-size:14px;margin-top:6px}
+</style>
+<div class="sianbar"><b>시안이에요.</b> 지도 바탕은 실제 서비스에서 카카오맵으로 바뀌어요(전용 주소를 등록해야 열려서 지금은 동구 그림으로 대신했어요). 표지·릴스·블로그·광고 업체는 모양을 보여 드리려고 넣은 예시예요.</div>
+<header>
+  <div><div class="brand">아이랑고 · go.airang</div><h1>아이랑 부산 나들이 지도</h1></div>
+  <div class="prog" aria-live="polite"><b id="pcount">0</b> <span id="ptotal">/ 27곳 다녀왔어요</span><div class="bar"><i id="pbar"></i></div><small id="pmsg">첫 도장을 찍어 볼까요?</small></div>
+</header>
+
+<style>
+.week{margin-top:16px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;background:var(--soft);border-radius:22px;padding:12px}
+.cover{aspect-ratio:4/5;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 12px rgba(58,36,24,.18)}
+.cover .band2{background:#FBF6EC;padding:6px 7px 5px;color:#3A2418}
+.cover .lab{font:700 7px "Gowun Dodum";letter-spacing:1px;color:#8a6a5a}
+.cover .t{font:700 11px/1.15 "Gowun Batang",serif;margin-top:2px}
+.cover .d{font:7px "Gowun Dodum";margin-top:3px;color:#6B4A3A}
+.cover .ph{flex:1;background:linear-gradient(160deg,#f7c9a8,#f3a6b9 45%,#9fd3f0);position:relative}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.week h2{font:700 19px/1.25 "Gowun Batang",serif;margin:0}
+.week p{margin:4px 0 10px;font-size:14px;color:var(--sub)}
+.wacts{display:flex;gap:8px;flex-wrap:wrap}
+.btn.ig{background:var(--stamp);border-color:var(--stamp);color:#fff}
+.btn.bell[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn svg{width:16px;height:16px}
+</style>
+<section class="week" aria-labelledby="wk">
+  <div class="cover" aria-hidden="true">
+    <div class="band2"><div class="lab">WEEKEND</div><div class="t">12월 부산,<br>아이랑 가 볼<br>축제, 행사</div><div class="d">12.12 토 – 12.13 일</div></div>
+    <div class="ph"><svg viewBox="0 0 100 60" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><circle cx="78" cy="16" r="6"/><path d="M78 5v3M78 24v3M67 16h3M86 16h3"/><path d="M16 40l3-7 3 7-7-4h8z"/><path d="M48 48q4-6 8 0"/></g></svg></div>
+  </div>
+  <div>
+    <h2 id="wk">이번 주 아이랑 갈 곳</h2>
+    <p>12월 둘째 주 주말, 부산 축제·행사 모음이 올라왔어요. <span class="sample">(예시)</span></p>
+    <div class="wacts">
+      <a class="btn ig" href="https://www.instagram.com/go.airang/" target="_blank" rel="noopener">인스타에서 보기</a>
+      <button class="btn bell" id="bellB" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span>새 소식 알림 받기</span></button>
+    </div>
+  </div>
+</section>
+
+<style>
+.mapbox{margin-top:16px;background:var(--card);border:1.5px solid var(--line);border-radius:26px;padding:8px;position:relative}
+.viewport{position:relative;overflow:hidden;border-radius:20px;aspect-ratio:400/447;max-height:72vh;margin:0 auto;touch-action:none;cursor:grab;background:#f3ece2;user-select:none;-webkit-user-select:none}
+.viewport.drag{cursor:grabbing}
+.stage{position:absolute;left:0;top:0;width:100%;transform-origin:0 0}
+.stage svg{display:block;width:100%;height:auto}
+.stn{font:700 11px 'Gowun Dodum';fill:#8a5a2a;paint-order:stroke;stroke:#fff8ef;stroke-width:3px}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin,.clu{position:absolute;pointer-events:auto;border:0;padding:0;background:none;cursor:pointer;transform:translate(-50%,-100%);font:inherit;color:#3A2418}
+.pin .dot{display:grid;place-items:center;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:1.6px solid #3A2418;box-shadow:0 2px 4px rgba(58,36,24,.25)}
+.pin .dot span{transform:rotate(45deg);font:700 15px/1 "Gaegu"}
+.pin .nm{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;font:700 12px "Gowun Dodum";color:#3A2418;background:#fffdf8e6;border-radius:8px;padding:1px 6px}
+.pin.closed .dot{opacity:.45}
+.pin .stp{position:absolute;left:50%;top:-5px;transform:translateX(-50%) rotate(-14deg);width:40px;height:40px;border-radius:50%;border:3px solid var(--stamp);background:#E2577Ae0;color:#fff;display:grid;place-items:center;font:700 10px/1.05 "Gaegu";text-align:center;overflow:hidden;animation:pop .45s ease-out}
+.pin .stp img{width:100%;height:100%;object-fit:cover}
+@keyframes pop{0%{transform:translateX(-50%) scale(2.2) rotate(-40deg);opacity:0}100%{transform:translateX(-50%) scale(1) rotate(-14deg);opacity:1}}
+.pin .heart{position:absolute;right:-8px;top:-8px;font-size:14px;color:var(--stamp)}
+.pin.ad .dot{background:#fff;border:2.4px solid var(--org)}
+.pin.ad .dot span{font-size:13px;color:#c46a12}
+.pin .adtag{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:2px;font:700 10px "Gowun Dodum";background:var(--org);color:#fff;border-radius:7px;padding:0 5px;white-space:nowrap}
+.clu{transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#3A2418;color:#FBF6EC;font:700 17px "Gaegu";border:3px solid #FBF6EC;box-shadow:0 0 0 2px #3A2418}
+.zoom{position:absolute;right:16px;top:16px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 22px "Gowun Dodum";cursor:pointer}
+.zoom button.fit{font-size:12px}
+.maphint{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--sub);padding:8px 8px 2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+</style>
+<div class="mapbox">
+  <div class="viewport" id="vp" role="application" aria-label="부산 동구 지도. 두 손가락으로 벌려 확대하고 끌어서 움직여요">
+    <div class="stage" id="stage">
+      <svg viewBox="0 0 400 447" aria-hidden="true">
+        <defs><pattern id="wave" width="40" height="16" patternUnits="userSpaceOnUse"><path d="M0 8 q10 -7 20 0 t20 0" fill="none" stroke="#6FB4E8" stroke-width="1.6" opacity=".6"/></pattern>
+        <clipPath id="lc"><path id="landp" d="M341.6 35.2 L231.0 51.0 L176.9 25.0 L127.2 30.6 L115.9 54.3 L117.1 72.4 L118.2 83.7 L118.2 102.9 L85.5 136.7 L68.5 134.5 L20.0 168.3 L52.7 281.2 L48.2 348.9 L75.3 376.0 L119.3 356.8 L135.1 360.2 L166.7 388.4 L211.8 397.4 L225.4 400.8 L269.4 404.2 L277.3 392.9 L268.3 394.0 L267.1 387.3 L281.8 385.0 L276.2 372.6 L293.1 371.5 L288.6 365.8 L288.6 357.9 L302.1 354.5 L264.9 336.5 L266.0 322.9 L258.1 319.5 L257.0 312.8 L267.1 309.4 L284.1 318.4 L316.8 315.0 L303.3 308.3 L295.4 312.8 L290.8 308.3 L290.8 301.5 L272.8 294.7 L270.5 289.1 L253.6 281.2 L255.9 251.8 L276.2 231.5 L277.3 221.4 L298.7 221.4 L302.1 225.9 L303.3 249.6 L287.5 277.8 L321.3 293.6 L374.4 186.4 L367.6 163.8 L368.7 157.0 L378.9 154.8 L368.7 132.2 L368.7 126.6 L373.2 125.4 L369.8 104.0 L363.1 102.9 L360.8 89.3 L345.0 83.7 L339.4 73.5 L341.6 60.0 L350.7 52.1Z"/></clipPath></defs>
+        <rect width="400" height="447" fill="#f3ece2"/>
+        <path d="M357.4 139 L404.8 139 L404.8 466.3 L167.8 466.3 L207.3 426.8 L252.5 404.2 L275 297 L267.1 240.5 L301 220.2 L371 186.4Z" fill="var(--sea)"/><path d="M357.4 139 L404.8 139 L404.8 466.3 L167.8 466.3 L207.3 426.8 L252.5 404.2 L275 297 L267.1 240.5 L301 220.2 L371 186.4Z" fill="url(#wave)"/>
+        <g font-family="Gaegu" font-size="14" fill="#9a8a80"><text x="22" y="60">부산진구</text><text x="14" y="433">중구</text></g>
+        <use href="#landp" fill="var(--land)" stroke="#6B4A3A" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M32.4 167.2 L117.1 110.8 L136.2 184.1 L131.7 263.1 L147.5 330.8 L143 409.8 L66.3 376 L52.7 285.7Z" fill="var(--hill)" clip-path="url(#lc)"/>
+        <path d="M125 110.8 L106.9 189.8 L97.9 263.1 L109.2 342.1 L143 412.1" fill="none" stroke="#5FCB86" stroke-width="2" stroke-dasharray="5 6" opacity=".85"/>
+        <path d="M286.3 14.8 L288.3 101.4 L258.1 195.4 L224.3 277.8 L210.7 353.4 L207.3 426.8" fill="none" stroke="#6B4A3A" stroke-width="3" opacity=".3" clip-path="url(#lc)"/>
+        <path d="M297.3 52.4 L270.5 128.5 L229.9 209.3 L201.7 294.7 L187.8 363.6" fill="none" stroke="#F59A3C" stroke-width="2.4" opacity=".55" stroke-linecap="round"/>
+        <g fill="#fff" stroke="#F59A3C" stroke-width="2.4"><circle cx="297.3" cy="52.4" r="5"/><circle cx="270.5" cy="128.5" r="5"/><circle cx="229.9" cy="209.3" r="5"/><circle cx="201.7" cy="294.7" r="5"/><circle cx="187.8" cy="363.6" r="5"/></g>
+        <text x="288.3" y="56.4" text-anchor="end" class="stn">범일역</text><text x="279.5" y="132.5" class="stn">좌천역</text><text x="220.9" y="225.3" text-anchor="end" class="stn">부산진역</text><text x="201.7" y="284" text-anchor="middle" class="stn">초량역</text><text x="196.8" y="367.6" class="stn">부산역</text>
+        <g font-family="Gaegu" fill="#6B4A3A"><text x="26" y="212" font-size="13" fill="#2f8f6b">수정산</text><text x="40" y="298" font-size="13" fill="#2f8f6b">구봉산</text><text x="320" y="404" font-size="17" fill="#2f6f9f">부산항</text></g>
+      </svg>
+    </div>
+    <div class="pins" id="pins"></div>
+    <div class="zoom"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button><button class="fit" id="zfit" aria-label="전체 보기">전체</button></div>
+  </div>
+  <div class="maphint"><span>두 손가락으로 벌리면 확대, 끌면 이동해요. 숫자 동그라미는 가까운 곳 묶음이에요.</span><div class="legend" id="legend"></div></div>
+</div>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 12px}
+.tabs button{font:15px "Gowun Dodum";min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:44px}
+.item .n{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 16px "Gaegu";color:#3A2418}
+.item.ad{border-color:var(--org)}.item.ad .n{background:#fff;border:2px solid var(--org);font:700 12px "Gowun Dodum";color:#c46a12}
+.item b{display:block}.item small{color:var(--sub);font-size:13px}
+.item .st{margin-left:auto;font:700 14px "Gaegu";color:var(--stamp);white-space:nowrap}
+.empty{color:var(--sub);padding:18px;text-align:center;grid-column:1/-1}
+.keep{margin-top:22px;background:var(--card);border:1.5px dashed var(--line);border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.65}
+.keep h3{font:700 16px "Gowun Dodum";margin:0 0 6px}
+.keep ul{margin:6px 0 0;padding-left:18px}
+.note{color:var(--sub);font-size:13px;margin-top:16px}
+</style>
+<div class="tabs" role="group" aria-label="장소 보기">
+  <button data-f="all" aria-pressed="true">전체</button><button data-f="todo" aria-pressed="false">아직 안 가 본 곳</button><button data-f="want" aria-pressed="false">가고 싶어요</button><button data-f="done" aria-pressed="false">다녀온 곳</button><button data-f="in" aria-pressed="false">실내</button><button data-f="out" aria-pressed="false">야외</button>
+</div>
+<div class="list" id="list"></div>
+
+<section class="keep" aria-labelledby="kp">
+  <h3 id="kp">도장 기록을 지키려면</h3>
+  도장은 이 휴대폰의 브라우저에 저장돼요. 로그인 없이 바로 쓸 수 있는 대신 이것만 기억해 주세요.
+  <ul>
+    <li><b>아이폰</b>: 사파리 아래쪽 공유 버튼 → '홈 화면에 추가'로 열어 주세요. 그냥 사파리로만 보면 7일 넘게 안 열었을 때 기록이 지워질 수 있어요. 홈 화면에 추가해야 새 소식 알림도 받을 수 있어요.</li>
+    <li><b>갤럭시</b>: 브라우저 메뉴 → '홈 화면에 추가'로 열면 앱처럼 편하게 쓸 수 있어요.</li>
+    <li>휴대폰을 바꾸거나 브라우저 기록을 지우면 도장이 사라져요. 바꾸기 전에 '기록 백업하기'로 옮겨 주세요.</li>
+  </ul>
+</section>
+<p class="note">시안이라 장소 정보는 줄여서 넣었어요(2026.11.17 확인 내용 기준). 기록 백업하기, 추천 코스는 지금 지도의 기능을 그대로 옮길 예정이에요.</p>
+</div>
+
+<style>
+.shade{position:fixed;inset:0;background:rgba(30,20,10,.3);opacity:0;pointer-events:none;transition:opacity .3s;z-index:9}.shade.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(40,25,15,.25);padding:10px max(5vw,18px) 28px;transform:translateY(105%);transition:transform .3s ease;z-index:10;max-width:720px;margin:0 auto}
+.sheet.open{transform:none}
+.grab{width:46px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+.closeB{position:sticky;top:0;float:right;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.chip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:12px;margin:0 6px 4px 0;color:#3A2418;background:var(--line)}
+.chip.adc{background:var(--org);color:#fff;font-weight:700}
+.titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+.sheet h2{font:700 25px/1.2 "Gowun Batang",serif;margin:0 0 4px}
+.addr{color:var(--sub);font-size:14px}
+.pstamp{flex:none;display:grid;place-items:center;width:88px;height:88px;border-radius:50%;border:3px solid var(--stamp);padding:3px;transform:rotate(-8deg)}
+.pstamp img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.pstamp em{width:100%;height:100%;border-radius:50%;background:var(--stamp);color:#fff;display:grid;place-items:center;font:700 15px/1.1 "Gaegu";font-style:normal;text-align:center}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.btn.main{background:var(--stamp);border-color:var(--stamp);color:#fff;flex:1;min-height:48px;font-size:16px}
+.btn.main.done{background:transparent;color:var(--stamp)}
+.btn.heart[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#3A2418}
+.btn.small{min-height:40px;font-size:13px;padding:0 14px}
+.adbox{background:#fff1e2;color:#5a3a1a;border-radius:14px;padding:10px 12px;font-size:13.5px;margin:10px 0 0}
+.info{width:100%;border-collapse:collapse;margin:12px 0}
+.info th{text-align:left;color:var(--sub);font-weight:400;font-size:14px;width:80px;padding:7px 8px 7px 0;vertical-align:top;white-space:nowrap}
+.info td{padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.media h3{font:700 16px "Gowun Dodum";margin:18px 0 8px}
+.mrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.mc{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border-radius:14px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;min-height:44px}
+.mc.mine{border-color:var(--stamp);background:light-dark(#fff0f4,#3a2228)}
+.th{aspect-ratio:9/12;border-radius:9px;display:grid;place-items:center;color:#fff;font:700 11px "Gowun Dodum";text-align:center;line-height:1.2}
+.th.reel{background:linear-gradient(150deg,#f58fb0,#f6a400)}.th.blog{background:#3fae6a}.th.yt{background:#d9463b}
+.mc b{display:block;font-size:14px;line-height:1.35}.mc small{color:var(--sub);font-size:12.5px}
+.none{font-size:14px;color:var(--sub);background:var(--soft);border-radius:14px;padding:10px 12px}
+.revB{width:100%;margin-top:12px;border-style:dashed}
+.maplinks{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}.maplinks a{flex:1;min-width:140px}
+label.f{display:block;font-size:14px;color:var(--sub);margin:12px 0 4px}
+textarea,input[type=date]{width:100%;font:16px "Gowun Dodum";border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-90px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font:700 16px "Gaegu";transition:transform .3s;z-index:20;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+</style>
+<div class="shade" id="shade"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sname"><div class="grab"></div><div id="sbody"></div></section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const CAT={lib:{n:'들락날락·도서관',c:'#F6A3C4'},exp:{n:'체험관',c:'#6FD9B0'},play:{n:'실내놀이터',c:'#FFC41F'},cul:{n:'전시·문화',c:'#c9b8ff'},park:{n:'공원·놀이터',c:'#8fdc6a'},walk:{n:'걷기·전망',c:'#F59A3C'},ad:{n:'광고 업체',c:'#ffffff'}};
+const IG='https://www.instagram.com/go.airang/',BLOG='https://blog.naver.com/dal-piece';
+const P=[
+{id:'ani',cat:'lib',io:'in',x:318,y:48,status:'임시휴관 중',name:'애니랑 Busan 들락날락',addr:'부산 동구 자유평화로 30, 1층',hours:'화~일 09:00~19:00',off:'월요일, 법정공휴일',fee:'무료',rsv:'필요 없음',age:'유아~초등',tel:'051-921-1051',tip:'애니메이션 상영관, 실감콘텐츠 미디어관, 책·보드게임 놀이마루가 있어요. 건물 누수로 임시휴관 중이에요.'},
+{id:'manhwa',cat:'exp',io:'in',x:192,y:72,name:'동구 만화체험관',addr:'부산 동구 성북로 42-1, 3층',hours:'화~토 10:00~19:00, 일 09:00~18:00',off:'매주 월요일',fee:'무료',rsv:'필요 없음',age:'유아~초등',tip:'내가 색칠한 그림이 화면 속에서 움직이는 3D 체험을 아이들이 좋아해요.'},
+{id:'vrcafe',cat:'lib',io:'in',x:180,y:96,name:'성북 VR 만화카페',addr:'부산 동구 성북로 31',hours:'화~토 10:00~19:00, 일 09:00~18:00',off:'매주 월요일',fee:'입장·만화책 열람 무료',rsv:'필요 없음',age:'유아~초등 (VR은 11세 이상)',tel:'0507-1323-4348',tip:'만화책 보다가 라면 한 그릇(2,000원)으로 가볍게 쉬어 가기 좋아요.'},
+{id:'jeungsan',cat:'park',io:'out',x:200,y:96,name:'증산공원',addr:'부산 동구 성북로36번길 46',hours:'상시 개방',off:'연중무휴',fee:'무료',rsv:'필요 없음',age:'전 연령',tip:'동구도서관·책마루전망대와 바로 붙어 있어서 같이 다녀오기 좋아요.'},
+{id:'dglib',cat:'lib',io:'in',x:220,y:96,name:'동구도서관',addr:'부산 동구 성북로36번길 54',hours:'어린이자료실 화~토 09:00~18:00, 일 09:00~17:00',off:'매주 월요일, 국경일, 공휴일',fee:'무료',rsv:'필요 없음',age:'유아~초등',tip:'책 읽고 옥상 책마루전망대에 올라가 보세요.'},
+{id:'hanbok',cat:'exp',io:'in',x:302,y:100,name:'부산진성한복문화관',addr:'부산 동구 자성로75번길 32',hours:'화~일 09:00~18:00, 한복 체험 마감 15:00',off:'매주 월요일, 설·추석 연휴',fee:'무료',rsv:'네이버 예약 가능 (사전 예약 권장)',age:'전 연령',tip:'한복은 실내에서만 입고 사진을 찍을 수 있어요.'},
+{id:'jinseong',cat:'park',io:'out',x:322,y:100,name:'부산진성공원 (숲속도서관)',addr:'부산 동구 자성로 99',hours:'상시 개방',off:'연중무휴',fee:'무료',rsv:'필요 없음',age:'전 연령',tel:'051-440-4064',tip:'숲속 도서관과 산책길이 있는 역사 공원이에요.'},
+{id:'tongsin',cat:'cul',io:'in',x:342,y:100,name:'조선통신사 역사관',addr:'부산 동구 자성로 99, 부산진성공원 안',hours:'09:00~18:00 (입장 마감 17:30)',off:'매주 월요일, 1월 1일',fee:'무료',rsv:'개인은 필요 없음',age:'전 연령',tel:'051-631-0858',tip:'프로젝션 맵핑 영상과 도장 찍기 활동지가 있어요.'},
+{id:'horang',cat:'lib',io:'in',x:120,y:105,name:'호랭이마을꿈터 작은도서관',addr:'부산 동구 안창로 57, 4층',hours:'화~금 10:00~18:00, 토 10:00~17:00',off:'일·월요일, 법정공휴일',fee:'무료',rsv:'필요 없음',age:'영유아~초등',tel:'051-631-2318',tip:'안창마을 동구종합사회복지관 안에 있는 작은도서관이에요.'},
+{id:'busanpo',cat:'cul',io:'in',x:254,y:106,name:'안용복기념 부산포개항문화관',addr:'부산 동구 증산로 100',hours:'화~일 09:00~18:00',off:'매주 월요일, 공휴일',fee:'무료',rsv:'필요 없음',age:'초등 추천',tel:'051-633-1696',tip:'문화관 앞 무료 모노레일로 증산공원까지 올라갈 수 있어요.'},
+{id:'jwacave',cat:'cul',io:'in',x:250,y:134,name:'좌천동굴 (좌천동 방공호)',addr:'부산 동구 좌천동 539-2',hours:'화~토 10:00~16:00',off:'일·월요일, 공휴일',fee:'무료',rsv:'필요 없음',age:'전 연령',tip:'마을 역사를 보여 주는 작은 동굴 공간이에요.'},
+{id:'eng',cat:'lib',io:'in',x:145,y:148,name:'동구어린이영어도서관',addr:'부산 동구 수성로 21',hours:'화~토 09:00~18:00, 일 09:00~17:00',off:'매주 월요일, 공휴일',fee:'무료',rsv:'필요 없음',age:'유아~초등',tel:'051-440-6471',tip:'1층 디지털체험존에 매직북, 전자드럼이 있어요.'},
+{id:'dream',cat:'park',io:'out',x:102,y:186,name:'수정산꿈자람터',addr:'부산 동구 수정동 721',hours:'화~일 10:00~18:00 (입장 마감 17:00)',off:'매주 월요일',fee:'무료',rsv:'현장 입장',age:'유아~초등',tip:'바다가 보이는 대형 놀이터예요. 짚라인도 있어요.'},
+{id:'choro',cat:'play',io:'in',x:160,y:190,name:'초록우산 놀이터',addr:'부산 동구 수정공원로 15',hours:'수~금, 둘째·넷째 토 · 3타임',off:'월·화·일요일, 법정공휴일',fee:'무료',rsv:'홈페이지 예약 (매월 10일 14시 오픈)',age:'0~13세',tip:'층마다 이용 나이가 달라요. 하루 1회만 이용할 수 있어요.'},
+{id:'sunam',cat:'lib',io:'in',x:272,y:212,name:'수남어린이작은도서관',addr:'부산 동구 충장대로289번길 17, 2층',hours:'화~토 10:00~18:00',off:'일·월요일, 법정공휴일',fee:'무료',rsv:'필요 없음',age:'영유아~초등',tel:'051-643-4254',tip:'2023년 12월에 문을 연 공립 작은도서관이에요.'},
+{id:'simin',cat:'lib',io:'in',x:248,y:214,name:'동구 시민마당 들락날락',addr:'부산 동구 중앙대로 374, 옛 부산진역사',hours:'화~일 10:00~18:00',off:'월요일, 법정공휴일',fee:'무료',rsv:'필요 없음',age:'영유아~초등',tel:'051-468-0910',tip:'미디어아트는 정해진 시간(10:10 · 11:10 · 14:10 · 15:10 · 16:10)에 상영해요.'},
+{id:'gubong',cat:'walk',io:'out',x:80,y:232,name:'구봉산 치유숲길',addr:'부산 동구 수정동 산35-3',hours:'상시 개방',off:'연중무휴',fee:'무료',rsv:'필요 없음',age:'걷기 좋아하는 아이',tip:'자연 놀이터, 맨발 황톳길, 온수 족욕장이 있어요. 짧은 1·5코스부터 시작해 보세요.'},
+{id:'sujung',cat:'cul',io:'in',x:168,y:232,name:'문화공감 수정',addr:'부산 동구 홍곡로 75',hours:'화~토 10:00~17:00',off:'일·월요일, 공휴일',fee:'1,000원 (미취학 아동·동구 주민 무료)',rsv:'관람은 필요 없음',age:'전 연령',tel:'051-441-0740',tip:'1943년에 지은 일본식 가옥과 정원이에요.'},
+{id:'yuchi',cat:'walk',io:'out',x:118,y:280,name:'유치환의 우체통',addr:'부산 동구 망양로580번길 2',hours:'화~토 10:00~19:00, 일 09:00~18:00',off:'매주 월요일',fee:'무료 (엽서 유료)',rsv:'필요 없음',age:'전 연령',tel:'051-466-9818',tip:'여기서 부친 엽서는 1년 뒤에 도착해요.'},
+{id:'play',cat:'play',io:'in',x:160,y:297,name:'초량다어울림실내놀이터',addr:'부산 동구 초량중로 113, 5층',hours:'화·목·금·토 09:00~18:00, 수 09:00~20:00',off:'월·일요일, 공휴일',fee:'무료',rsv:'홈페이지 예약 권장',age:'4~10세',tip:'아이·보호자 모두 양말 필수, 물만 반입 가능해요.'},
+{id:'iblib',cat:'lib',io:'in',x:180,y:297,name:'초량이바구 작은도서관',addr:'부산 동구 초량중로 113, 2층',hours:'화~토 10:00~18:00',off:'일·월요일, 법정공휴일',fee:'무료',rsv:'필요 없음',age:'영유아~초등',tel:'051-603-0210',tip:'초량다어울림실내놀이터와 같은 건물이라 함께 들르기 좋아요.'},
+{id:'sci',cat:'exp',io:'in',x:228,y:306,name:'부산과학체험관',addr:'부산 동구 중앙대로260번길 11',hours:'화~일 09:30~12:00, 14:00~17:00 (개인 관람 시간 따로 있음)',off:'매주 월요일, 설·추석 연휴',fee:'무료',rsv:'온라인 예약 필수',age:'유치원~초등',tip:'체험물 200개가 있는 큰 과학관이에요. 수요일은 개인 관람이 안 돼요.'},
+{id:'nanum',cat:'lib',io:'in',x:100,y:324,name:'더나눔어린이작은도서관',addr:'부산 동구 영초윗길 48, 장기려기념관 1층',hours:'10:00~18:00',off:'일·월요일, 법정공휴일',fee:'무료',rsv:'필요 없음',age:'영유아~초등',tel:'051-461-0622',tip:'디지털놀이터는 예약 없이 자유롭게 볼 수 있어요.'},
+{id:'sanbok',cat:'cul',io:'in',x:124,y:327,name:'망양로 산복도로전시관',addr:'부산 동구 망양로 488, 3층',hours:'화~일 10:00~19:00',off:'매주 월요일',fee:'무료 (만들기 체험 5,000원)',rsv:'필요 없음',age:'전 연령',tel:'051-462-1020',tip:'손발을 움직여 나만의 산복도로 풍경을 만드는 미디어아트가 있어요.'},
+{id:'ibagu',cat:'cul',io:'in',x:148,y:330,name:'이바구공작소',addr:'부산 동구 망양로486번길 14-13',hours:'10:00~19:00 (일·공휴일 09:00~18:00)',off:'매주 월요일',fee:'무료',rsv:'필요 없음',age:'전 연령',tip:'기획전시가 두 달마다 바뀌어요.'},
+{id:'stairs',cat:'walk',io:'out',x:152,y:356,name:'초량 이바구길 · 168계단',addr:'부산 동구 초량동 일대',hours:'상시 개방',off:'연중무휴',fee:'무료',rsv:'필요 없음',age:'걷기 좋아하는 아이',tip:'계단이 힘들면 168계단 모노레일을 타요.'},
+{id:'bukhang',cat:'walk',io:'out',x:238,y:364,name:'북항친수공원',addr:'부산 동구 이순신대로 164',hours:'05:00~24:00',off:'연중무휴',fee:'무료',rsv:'필요 없음',age:'전 연령',tel:'051-519-3500',tip:'바다 보며 산책하고 퀵보드 타기 좋아요. 잔디에 돗자리 펴고 놀기 좋아요.'},
+{id:'ad-001',ad:1,until:'2027-01-11',cat:'ad',io:'in',x:200,y:252,name:'꼬마손 체험공방 (예시 업체)',addr:'부산 동구 ○○로 00 (예시)',hours:'화~일 10:00~18:00',off:'매주 월요일',fee:'체험 1인 15,000원 (예시)',rsv:'네이버 예약',age:'5세~초등',tel:'051-000-0000',tip:'광고 업체가 어떻게 보이는지 보여 드리려고 넣은 가상의 업체예요.'}
+];
+/* 아이랑고 자료(1번) + 직접 고른 자료 — 시트의 링크 칸에서 가져올 자리 */
+const MINE={sanbok:[['reel','산복도로전시관, 미디어아트 해 본 날','아이랑고 릴스 (예시)',IG],['blog','산복도로전시관 주차·체험 정리','아이랑고 블로그 (예시)',BLOG]],bukhang:[['reel','북항친수공원 퀵보드 산책','아이랑고 릴스 (예시)',IG]],'ad-001':[['reel','[광고] 꼬마손 체험공방 다녀왔어요','아이랑고 홍보 게시물 (예시)',IG]]};
+const PICK={sanbok:[['blog','산복도로 아이랑 반나절 코스','네이버 블로그 (예시)'],['yt','168계단 모노레일 타 봤어요','유튜브 쇼츠 (예시)']],sci:[['blog','부산과학체험관 예약 꿀팁','네이버 블로그 (예시)'],['yt','과학체험관 2층 빛 체험','유튜브 쇼츠 (예시)']],bukhang:[['yt','북항친수공원 야경','유튜브 쇼츠 (예시)']]};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const LIVE=P.filter(p=>!p.until||p.until>=today());
+let S={};try{S=JSON.parse(localStorage.getItem('airang-sian')||'{}')}catch(e){S={}}
+const save=()=>{try{localStorage.setItem('airang-sian',JSON.stringify(S))}catch(e){}};
+const st=id=>S[id]||(S[id]={});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=q=>document.querySelector(q);
+const pub=LIVE.filter(p=>!p.ad);
+const num=id=>pub.findIndex(p=>p.id===id)+1;
+/* 사진 도장 */
+const PH={};let dbp=null;
+function db(){if(!dbp)dbp=new Promise((ok,no)=>{try{const q=indexedDB.open('airang-sian-ph',1);q.onupgradeneeded=()=>q.result.createObjectStore('ph');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});return dbp}
+async function phPut(id,v){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('ph','readwrite');v?t.objectStore('ph').put(v,id):t.objectStore('ph').delete(id);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+async function phLoad(){try{const d=await db();await new Promise(ok=>{const r=d.transaction('ph').objectStore('ph').openCursor();r.onsuccess=e=>{const c=e.target.result;if(c){PH[c.key]=c.value;c.continue()}else ok()};r.onerror=ok})}catch(e){}render()}
+function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const z=240,m=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=no;im.src=u})}
+
+/* 지도 확대·축소 */
+const vp=$('#vp'),stage=$('#stage');let k=1,tx=0,ty=0,W=0,H=0;
+function size(){W=vp.clientWidth;H=vp.clientHeight;clamp();draw()}
+function clamp(){k=Math.min(5,Math.max(1,k));tx=Math.min(0,Math.max(W-W*k,tx));ty=Math.min(0,Math.max(H-W*447/400*k,ty))}
+function zoomAt(f,cx,cy){const nk=Math.min(5,Math.max(1,k*f));f=nk/k;tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;k=nk;clamp();draw()}
+let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;stage.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;renderPins()})}
+const scr=p=>({x:tx+p.x*W/400*k,y:ty+p.y*W/400*k});
+function renderPins(){
+  const pts=LIVE.map(p=>({p,...scr(p)})),groups=[];
+  const R=k<1.9?26:0;
+  for(const a of pts){const g=R&&groups.find(g=>Math.hypot(g.x-a.x,g.y-a.y)<R&&!a.p.ad&&!g.m[0].p.ad);if(g){g.m.push(a);g.x=g.m.reduce((s,m)=>s+m.x,0)/g.m.length;g.y=g.m.reduce((s,m)=>s+m.y,0)/g.m.length}else groups.push({x:a.x,y:a.y,m:[a]})}
+  $('#pins').innerHTML=groups.map(g=>{
+    if(g.m.length>1)return `<button class="clu" style="left:${g.x}px;top:${g.y}px" data-cx="${g.x}" data-cy="${g.y}" aria-label="가까운 곳 ${g.m.length}곳, 눌러서 확대">${g.m.length}</button>`;
+    const p=g.m[0].p,s=st(p.id),n=p.ad?'광고':num(p.id);
+    return `<button class="pin${p.ad?' ad':''}${p.status?' closed':''}" style="left:${g.x}px;top:${g.y}px" data-id="${p.id}" aria-label="${esc(p.name)}${s.done?', 다녀옴':''}">
+      ${p.ad?'<span class="adtag">광고</span>':''}<span class="dot" style="background:${CAT[p.cat].c}"><span>${p.ad?'★':n}</span></span>
+      ${s.done?`<span class="stp">${PH[p.id]?`<img src="${PH[p.id]}" alt="">`:'다녀<br>왔어요'}</span>`:s.want?'<span class="heart">♥</span>':''}
+      ${k>=2.2?`<span class="nm">${esc(p.name.replace(/\s*\(.*\)/,''))}</span>`:''}</button>`}).join('');
+}
+const pts=new Map();let moved=false,last=null;
+vp.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;last=null;vp.classList.add('drag')});
+vp.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const r=vp.getBoundingClientRect(),prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===1){const dx=e.clientX-prev.x,dy=e.clientY-prev.y;if(Math.abs(dx)+Math.abs(dy)>0.5){if(!moved&&Math.hypot(dx,dy)<1)return;moved=moved||Math.hypot(dx,dy)>3;tx+=dx;ty+=dy;clamp();draw()}}
+  else if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;if(last){zoomAt(d/last.d,cx,cy);tx+=cx-last.cx;ty+=cy-last.cy;clamp();draw()}last={d,cx,cy};moved=true}});
+const up=e=>{pts.delete(e.pointerId);last=null;if(!pts.size)vp.classList.remove('drag')};
+['pointerup','pointercancel','pointerleave'].forEach(t=>vp.addEventListener(t,up));
+vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+vp.addEventListener('click',e=>{if(moved){moved=false;return}const c=e.target.closest('.clu');if(c){zoomAt(2.2,+c.dataset.cx,+c.dataset.cy);return}const p=e.target.closest('.pin');if(p)open(p.dataset.id)});
+$('#zin').onclick=e=>{e.stopPropagation();zoomAt(1.5,W/2,H/2)};$('#zout').onclick=e=>{e.stopPropagation();zoomAt(1/1.5,W/2,H/2)};$('#zfit').onclick=e=>{e.stopPropagation();k=1;tx=0;ty=0;draw()};
+new ResizeObserver(size).observe(vp);
+
+/* 목록·진행률 */
+let filter='all';
+function renderList(){
+  const L=LIVE.filter(p=>{const s=st(p.id);return filter==='all'||(filter==='todo'&&!s.done)||(filter==='done'&&s.done)||(filter==='want'&&s.want)||filter===p.io});
+  $('#list').innerHTML=L.length?L.map(p=>{const s=st(p.id);return `<button class="item${p.ad?' ad':''}" data-id="${p.id}"><span class="n" style="background:${p.ad?'#fff':CAT[p.cat].c}">${p.ad?'광고':num(p.id)}</span><span><b>${esc(p.name)}</b><small>${CAT[p.cat].n} · ${p.io==='in'?'실내':'야외'}${p.status?' · '+p.status:''}</small></span><span class="st">${s.done?'다녀옴 '+(s.date||'').slice(5).replace('-','.'):s.want?'♥':''}</span></button>`}).join(''):'<p class="empty">여기에 해당하는 곳이 아직 없어요.</p>';
+}
+function renderProg(){const d=pub.filter(p=>st(p.id).done).length,t=pub.length;$('#pcount').textContent=d;$('#ptotal').textContent=`/ ${t}곳 다녀왔어요`;$('#pbar').style.width=(d/t*100)+'%';$('#pmsg').textContent=d===0?'첫 도장을 찍어 볼까요?':d===t?'동구 도장 다 모았어요!':`우와, 벌써 ${d}곳! 가 볼 곳이 ${t-d}곳 남았어요`}
+function render(){renderPins();renderList();renderProg()}
+$('#legend').innerHTML=Object.values(CAT).filter(c=>c.n!=='광고 업체').map(c=>`<span><i style="background:${c.c}"></i>${c.n}</span>`).join('')+'<span><i style="background:#fff;border:2px solid #F59A3C"></i>광고 업체</span>';
+
+/* 카드 */
+const TH={reel:'릴스',blog:'블로그',yt:'쇼츠'};
+const mcard=(m,mine)=>`<a class="mc${mine?' mine':''}" href="${m[3]||(m[0]==='yt'?'https://www.youtube.com/results?search_query='+encodeURIComponent(m[1]):'https://search.naver.com/search.naver?ssc=tab.blog.all&query='+encodeURIComponent(m[1]))}" target="_blank" rel="noopener"><span class="th ${m[0]}">${TH[m[0]]}</span><span><b>${esc(m[1])}</b><small>${esc(m[2])}</small></span></a>`;
+function open(id){
+  const p=P.find(x=>x.id===id),s=st(id),mine=MINE[id]||[],pick=PICK[id]||[],q=encodeURIComponent('부산 동구 '+p.name.replace(/\s*\(.*\)/,''));
+  $('#sbody').innerHTML=`<button class="closeB" id="closeB" aria-label="닫기">×</button>
+   ${p.ad?'<span class="chip adc">광고</span>':''}<span class="chip" style="background:${p.ad?'var(--line)':CAT[p.cat].c}">${p.ad?'체험공방':num(id)+' · '+CAT[p.cat].n}</span><span class="chip">${p.io==='in'?'실내':'야외'}</span>${p.status?`<span class="chip">${p.status}</span>`:''}
+   <div class="titlerow"><div><h2 id="sname">${esc(p.name)}</h2><div class="addr">${esc(p.addr)}</div></div>${s.done?`<span class="pstamp">${PH[id]?`<img src="${PH[id]}" alt="">`:'<em>다녀<br>왔어요</em>'}</span>`:''}</div>
+   ${p.ad?`<div class="adbox">아이랑고와 광고 계약을 맺은 업체예요. ${p.until.slice(5).replace('-','월 ')}일까지 지도에 보여요.</div>`:''}
+   <div class="acts"><button class="btn main${s.done?' done':''}" id="doneB">${s.done?'도장 지우기':'다녀왔어요! 도장 쾅'}</button><button class="btn heart" id="wantB" aria-pressed="${!!s.want}">♥ 가고 싶어요</button></div>
+   <label class="btn small" for="phIn">${PH[id]?'사진 도장 바꾸기':'사진으로 도장 찍기'}</label><input type="file" id="phIn" accept="image/*" hidden>${PH[id]?' <button class="btn small" id="phDel">사진 빼기</button>':''}
+   <table class="info"><tr><th>운영시간</th><td>${esc(p.hours)}</td></tr><tr><th>휴무일</th><td>${esc(p.off)}</td></tr><tr><th>요금</th><td>${esc(p.fee)}</td></tr><tr><th>사전 예약</th><td>${esc(p.rsv)}</td></tr>${p.tel?`<tr><th>문의</th><td><a href="tel:${p.tel}" data-ev="call">${p.tel}</a></td></tr>`:''}<tr><th>추천 연령</th><td>${esc(p.age)}</td></tr><tr><th>알아 두면</th><td>${esc(p.tip)}</td></tr></table>
+   <div class="media"><h3>아이랑고가 다녀왔어요</h3>${mine.length?`<div class="mrow">${mine.map(m=>mcard(m,1)).join('')}</div>`:'<p class="none">아직 아이랑고 릴스가 없어요. 다녀오면 여기에 가장 먼저 올라가요.</p>'}
+   <h3>더 알아보기</h3>${pick.length?`<div class="mrow">${pick.map(m=>mcard(m,0)).join('')}</div>`:'<p class="none">아이랑고가 고른 블로그·쇼츠가 여기에 이어서 보여요.</p>'}
+   <a class="btn revB" href="${IG}" target="_blank" rel="noopener">후기 남기기 · 아이랑고 인스타 댓글로</a></div>
+   <div class="maplinks"><a class="btn" data-ev="route" href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener">카카오맵 길찾기</a><a class="btn" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a></div>
+   <label class="f" for="dt">다녀온 날</label><input type="date" id="dt" value="${s.date||''}">
+   <label class="f" for="memo">우리 가족 한 줄 기록</label><textarea id="memo" rows="2" placeholder="예: 둘째가 미디어아트를 제일 좋아했어요">${esc(s.memo||'')}</textarea>`;
+  $('#doneB').onclick=()=>{s.done=!s.done;if(s.done&&!s.date)s.date=today();if(!s.done)s.date='';save();render();open(id);toast(s.done?'쾅! 도장 찍었어요':'도장을 지웠어요')};
+  $('#wantB').onclick=()=>{s.want=!s.want;save();render();open(id)};
+  $('#phIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const v=await shrink(f);await phPut(id,v);PH[id]=v;if(!s.done){s.done=true;s.date=s.date||today();save()}render();open(id);toast('쾅! 사진 도장 찍었어요')}catch(err){toast('사진을 저장하지 못했어요')}};
+  if($('#phDel'))$('#phDel').onclick=async()=>{try{await phPut(id,null)}catch(e){}delete PH[id];render();open(id)};
+  $('#dt').onchange=e=>{s.date=e.target.value;save();renderList()};$('#memo').oninput=e=>{s.memo=e.target.value;save()};
+  $('#closeB').onclick=close;
+  $('#sheet').classList.add('open');$('#shade').classList.add('open');$('#sheet').scrollTop=0;
+}
+function close(){$('#sheet').classList.remove('open');$('#shade').classList.remove('open')}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+$('#shade').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b)open(b.dataset.id)});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
+$('#bellB').onclick=()=>{const b=$('#bellB'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'알림 받는 중':'새 소식 알림 받기';toast(on?'시안이라 실제 알림은 전용 주소로 옮긴 뒤 연결돼요':'알림을 껐어요')};
+phLoad();size();
+}
+</script>
+</body>
+</html>
