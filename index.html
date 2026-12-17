@@ -303,7 +303,7 @@ let PLACES = [], BY = {}, PUB = [];
 function toPlace(r, i) {
   const lat = parseFloat(r['위도']), lng = parseFloat(r['경도']);
   return {
-    id: r['고유번호'], order: parseFloat(r['화면순서']) || 999 + i, name: r['장소명'], cat: r['분류'], io: r['실내/야외'], size: r['규모'],
+    id: r['고유번호'], gu: r['구'], order: parseFloat(r['화면순서']) || 999 + i, name: r['장소명'], cat: r['분류'], io: r['실내/야외'], size: r['규모'],
     status: r['상태'], statusNote: r['상태안내'], addr: r['주소'], lat: isFinite(lat) ? lat : null, lng: isFinite(lng) ? lng : null,
     group: r['핀묶음'], hours: r['운영시간'], off: r['휴무일'], fee: r['요금'], rsv: r['사전예약'], age: r['추천연령'], park: r['주차'], tel: r['문의'],
     fac: r['시설'], conv: r['편의시설'], way: r['가는길'], tip: r['알아두면'], src: r['출처'], reel: r['아이랑고릴스'], blog: r['아이랑고블로그'],
@@ -319,7 +319,7 @@ function mapMsg(title, body) { const m = $('#mapmsg'); if (!m) return; m.hidden 
 function loadKakao() {
   if (!KAKAO_KEY) { mapMsg('카카오 지도 키를 넣으면 여기에 지도가 나와요', '아래 목록에서 장소를 눌러도 카드와 도장은 그대로 쓸 수 있어요.'); return; }
   const s = document.createElement('script');
-  s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(KAKAO_KEY)}&libraries=clusterer&autoload=false`;
+  s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(KAKAO_KEY)}&libraries=clusterer,services&autoload=false`;
   s.onload = () => { if (!window.kakao || !kakao.maps) return mapFail(); kakao.maps.load(initMap); };
   s.onerror = mapFail;
   document.head.appendChild(s);
@@ -337,7 +337,57 @@ function initMap() {
   kakao.maps.event.addListener(map, 'zoom_changed', nearClass);
   nearClass();
   mapReady = true;
-  drawPins(true);
+  whenBoth();
+}
+let bothDone = false;
+function whenBoth() {
+  if (bothDone || !mapReady || !PLACES.length) return;
+  bothDone = true;
+  fillCoords().then(() => { drawPins(true); coordTool(); });
+}
+
+/* ---------- 좌표가 비어 있는 장소는 주소로 위치 찾기 ----------
+   시트에 위도·경도를 아직 안 적은 곳도 지도에 보이게 해요.
+   goairang.com/#좌표 로 열면 찾은 좌표를 시트에 붙여 넣을 수 있게 보여 줘요. */
+const GK = 'airang-geo-v1';
+let GEO = {}; try { GEO = JSON.parse(localStorage.getItem(GK) || '{}'); } catch (e) { GEO = {}; }
+const cleanAddr = a => String(a || '').split(/[,(]/)[0].replace(/\s+\d+~?\d*층.*$/, '').trim();
+function geocode(p) {
+  return new Promise(ok => {
+    const key = p.id + '|' + p.addr;
+    if (GEO[key]) return ok(GEO[key]);
+    const done = v => { if (v) { GEO[key] = v; try { localStorage.setItem(GK, JSON.stringify(GEO)); } catch (e) {} } ok(v); };
+    try {
+      new kakao.maps.services.Geocoder().addressSearch(cleanAddr(p.addr), (r, s) => {
+        if (s === kakao.maps.services.Status.OK && r[0]) return done({ lat: +(+r[0].y).toFixed(6), lng: +(+r[0].x).toFixed(6), by: '주소' });
+        new kakao.maps.services.Places().keywordSearch(`부산 ${p.gu || ''} ${short(p.name)}`, (r2, s2) => {
+          if (s2 === kakao.maps.services.Status.OK && r2[0]) return done({ lat: +(+r2[0].y).toFixed(6), lng: +(+r2[0].x).toFixed(6), by: '장소 이름' });
+          done(null);
+        });
+      });
+    } catch (e) { done(null); }
+  });
+}
+async function fillCoords() {
+  if (!window.kakao || !kakao.maps.services) return;
+  for (const p of PLACES) {
+    if (p.lat != null || !p.addr) continue;
+    const g = await geocode(p);
+    if (g) { p.lat = g.lat; p.lng = g.lng; p.geo = g.by; }
+  }
+}
+function coordTool() {
+  if (!/좌표|coords/.test(decodeURIComponent(location.hash + location.search))) return;
+  const L = PLACES.filter(p => p.geo);
+  const box = document.createElement('section');
+  box.className = 'keep';
+  box.innerHTML = `<h2>운영자용: 주소로 찾은 좌표 (${L.length}곳)</h2><div class="box">시트에 위도·경도가 비어 있던 곳이에요. 시트 순서대로 '위도(탭)경도'가 들어 있어요. 첫 장소의 위도 칸(L열)을 누르고 붙여 넣으면 두 칸이 한 번에 채워져요. 중간에 좌표가 이미 있는 줄이 끼어 있으면 그 줄은 건너뛰고 따로 붙여 넣어 주세요.
+    <p>${L.map(p => esc(p.id + ' ' + short(p.name) + ' (' + p.geo + '로 찾음)')).join('<br>') || '비어 있는 좌표가 없어요.'}</p>
+    <textarea id="coordOut" rows="${Math.max(3, L.length)}" readonly>${L.map(p => p.lat + '\t' + p.lng).join('\n')}</textarea>
+    <div class="row"><button class="btn small" id="coordCopy">좌표 복사하기</button></div></div>`;
+  $('.wrap').appendChild(box);
+  $('#coordCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#coordOut').value); toast('복사했어요'); } catch (e) { $('#coordOut').select(); toast('길게 눌러 복사해 주세요'); } };
+  box.scrollIntoView();
 }
 function nearClass() { $('#map').classList.toggle('near', map.getLevel() <= 3); }
 
@@ -541,7 +591,7 @@ async function start() {
     BY = Object.fromEntries(PLACES.map(p => [p.id, p]));
     PUB = PLACES.filter(p => p.pub).sort((a, b) => a.order - b.order);
     render();
-    drawPins(true);
+    whenBoth();
   } catch (e) {
     $('#list').innerHTML = '<p class="empty">장소를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>';
     $('#pmsg').textContent = '장소를 불러오지 못했어요';
