@@ -78,6 +78,17 @@ h1{font:700 clamp(30px,6vw,44px)/1.08 "Gowun Batang",serif;margin:4px 0 0;text-w
 .pin .stp{position:absolute;left:50%;top:-14px;transform:translateX(-50%) rotate(-14deg);width:40px;height:40px;border-radius:50%;border:3px solid var(--stamp);background:#E2577Ae0;color:#fff;display:grid;place-items:center;font:700 10px/1.05 "Gaegu";text-align:center;overflow:hidden;animation:pop .45s ease-out;pointer-events:none}
 .pin .stp img{width:100%;height:100%;object-fit:cover}
 @keyframes pop{0%{transform:translateX(-50%) scale(2.2) rotate(-40deg);opacity:0}100%{transform:translateX(-50%) scale(1) rotate(-14deg);opacity:1}}
+.pin.side{transform:scale(.72);transform-origin:50% 100%;opacity:.72}
+.pin.side .dot{box-shadow:none;border-width:1.2px}
+.pin.side .stp{opacity:1}
+.chip.side{background:var(--soft);color:var(--sub);font-weight:700}
+.nearbox{background:var(--soft);border-radius:14px;padding:10px 12px;margin:12px 0 0}
+.nearbox h3{font:700 15px "Gowun Dodum";margin:0 0 6px}
+.nearbox p{margin:0 0 6px;font-size:13.5px;color:var(--sub)}
+.nearbox .nb{display:flex;flex-wrap:wrap;gap:6px}
+.nearbox button{font:14px "Gowun Dodum";min-height:38px;padding:0 12px;border-radius:19px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.nearbox button i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.legend .sm{opacity:.7;transform:scale(.8)}
 .pin .heart{position:absolute;right:-8px;top:-10px;font-size:15px;color:var(--stamp);pointer-events:none}
 
 /* 목록 */
@@ -188,7 +199,7 @@ textarea,input[type=date]{width:100%;font:16px "Gowun Dodum";border:1.5px solid 
 </div>
 
 <div class="tabs" role="group" aria-label="장소 보기">
-  <button data-f="all" aria-pressed="true">전체</button><button data-f="todo" aria-pressed="false">아직 안 가 본 곳</button><button data-f="want" aria-pressed="false">가고 싶어요</button><button data-f="done" aria-pressed="false">다녀온 곳</button><button data-f="in" aria-pressed="false">실내</button><button data-f="out" aria-pressed="false">야외</button>
+  <button data-f="all" aria-pressed="true">전체</button><button data-f="todo" aria-pressed="false">아직 안 가 본 곳</button><button data-f="want" aria-pressed="false">가고 싶어요</button><button data-f="done" aria-pressed="false">다녀온 곳</button><button data-f="in" aria-pressed="false">실내</button><button data-f="out" aria-pressed="false">야외</button><button data-f="main" aria-pressed="false">간 김에 들르는 곳 빼고 보기</button>
 </div>
 <div class="list" id="list"><p class="empty">장소를 불러오고 있어요…</p></div>
 
@@ -235,7 +246,7 @@ const REVIEW_POST = '';  // '아이랑고 지도 후기 모음' 고정 게시물
 const CENTER = [35.1290, 129.0460]; // 처음 지도 가운데 (부산 동구)
 
 /* 분류별 핀 색 (시트 '분류' 칸 글자와 똑같이) */
-const CAT = {'들락날락·도서관':'#F6A3C4','체험관':'#6FD9B0','실내놀이터':'#FFC41F','전시·문화':'#c9b8ff','공원·놀이터':'#8fdc6a','걷기·전망':'#F59A3C'};
+const CAT = {'들락날락·도서관':'#F6A3C4','체험관':'#6FD9B0','실내놀이터':'#FFC41F','전시·문화':'#c9b8ff','공원·놀이터':'#8fdc6a','걷기·전망':'#F59A3C','시장·구경':'#FF8F7A'};
 const catColor = c => CAT[c] || '#e7dccb';
 
 /* ============================================================ */
@@ -307,7 +318,8 @@ function toPlace(r, i) {
     status: r['상태'], statusNote: r['상태안내'], addr: r['주소'], lat: isFinite(lat) ? lat : null, lng: isFinite(lng) ? lng : null,
     group: r['핀묶음'], hours: r['운영시간'], off: r['휴무일'], fee: r['요금'], rsv: r['사전예약'], age: r['추천연령'], park: r['주차'], tel: r['문의'],
     fac: r['시설'], conv: r['편의시설'], way: r['가는길'], tip: r['알아두면'], src: r['출처'], reel: r['아이랑고릴스'], blog: r['아이랑고블로그'],
-    pick: r['추천자료링크'], checked: r['확인한날'], pub: (r['공개'] || 'O').toUpperCase() !== 'X'
+    pick: r['추천자료링크'], checked: r['확인한날'], pub: (r['공개'] || 'O').toUpperCase() !== 'X',
+    side: (r['간김에'] || '').trim().toUpperCase() === 'O', near: String(r['가까이있는곳'] || '').split(/[\s,·/]+/).map(x => x.trim()).filter(Boolean)
   };
 }
 const lines = s => String(s || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
@@ -358,13 +370,11 @@ function geocode(p) {
     if (GEO[key]) return ok(GEO[key]);
     const done = v => { if (v) { GEO[key] = v; try { localStorage.setItem(GK, JSON.stringify(GEO)); } catch (e) {} } ok(v); };
     try {
-      new kakao.maps.services.Geocoder().addressSearch(cleanAddr(p.addr), (r, s) => {
-        if (s === kakao.maps.services.Status.OK && r[0]) return done({ lat: +(+r[0].y).toFixed(6), lng: +(+r[0].x).toFixed(6), by: '주소' });
-        new kakao.maps.services.Places().keywordSearch(`부산 ${p.gu || ''} ${short(p.name)}`, (r2, s2) => {
-          if (s2 === kakao.maps.services.Status.OK && r2[0]) return done({ lat: +(+r2[0].y).toFixed(6), lng: +(+r2[0].x).toFixed(6), by: '장소 이름' });
-          done(null);
-        });
-      });
+      const OK = kakao.maps.services.Status.OK, pt = (r, by) => done({ lat: +(+r.y).toFixed(6), lng: +(+r.x).toFixed(6), by });
+      const inParen = (String(p.name).match(/\(([^)]+)\)/) || [])[1];
+      const words = [`부산 ${p.gu || ''} ${short(p.name)}`, inParen && `부산 ${inParen}`, `부산 ${cleanAddr(p.addr)}`].filter(Boolean);
+      const kw = i => { if (i >= words.length) return done(null); new kakao.maps.services.Places().keywordSearch(words[i], (r2, s2) => (s2 === OK && r2[0]) ? pt(r2[0], '장소 이름') : kw(i + 1)); };
+      new kakao.maps.services.Geocoder().addressSearch(cleanAddr(p.addr), (r, s) => (s === OK && r[0]) ? pt(r[0], '주소') : kw(0));
     } catch (e) { done(null); }
   });
 }
@@ -413,7 +423,7 @@ function drawPins(fit) {
   for (const [k, ms] of pinGroups()) {
     const el = document.createElement('button');
     el.type = 'button';
-    el.className = 'pin' + (ms.length > 1 ? ' multi' : '') + (ms.every(p => p.status) ? ' closed' : '');
+    el.className = 'pin' + (ms.length > 1 ? ' multi' : '') + (ms.every(p => p.status) ? ' closed' : '') + (ms.every(p => p.side) ? ' side' : '');
     el.setAttribute('aria-label', ms.map(p => p.name).join(', ') + (ms.some(p => st(p.id).done) ? ' (다녀옴)' : ''));
     el.innerHTML = pinHTML(ms);
     el.addEventListener('click', e => { e.stopPropagation(); ms.length > 1 ? openGroup(ms) : open(ms[0].id); });
@@ -431,8 +441,8 @@ function refreshPins() {
 /* ---------- 목록·진행률 ---------- */
 let filter = 'all';
 function renderList() {
-  const L = PUB.filter(p => { const s = st(p.id); return filter === 'all' || (filter === 'todo' && !s.done) || (filter === 'done' && s.done) || (filter === 'want' && s.want) || (filter === 'in' && p.io === '실내') || (filter === 'out' && p.io === '야외'); });
-  $('#list').innerHTML = L.length ? L.map(p => { const s = st(p.id); return `<button class="item" data-id="${esc(p.id)}"><span class="n" style="background:${catColor(p.cat)}">${s.done && PH[p.id] ? `<img src="${PH[p.id]}" alt="">` : esc(p.order)}</span><span><b>${esc(p.name)}</b><small>${esc(p.cat || '')}${p.io ? ' · ' + esc(p.io) : ''}${p.status ? ' · ' + esc(p.status) : ''}</small></span><span class="st">${s.done ? '다녀옴 ' + esc((s.date || '').slice(5).replace('-', '.')) : s.want ? '♥' : ''}</span></button>`; }).join('') : '<p class="empty">여기에 해당하는 곳이 아직 없어요.</p>';
+  const L = PUB.filter(p => { const s = st(p.id); return filter === 'all' || (filter === 'todo' && !s.done) || (filter === 'done' && s.done) || (filter === 'want' && s.want) || (filter === 'in' && p.io === '실내') || (filter === 'out' && p.io === '야외') || (filter === 'main' && !p.side); });
+  $('#list').innerHTML = L.length ? L.map(p => { const s = st(p.id); return `<button class="item" data-id="${esc(p.id)}"><span class="n" style="background:${catColor(p.cat)}">${s.done && PH[p.id] ? `<img src="${PH[p.id]}" alt="">` : esc(p.order)}</span><span><b>${esc(p.name)}</b><small>${esc(p.cat || '')}${p.io ? ' · ' + esc(p.io) : ''}${p.status ? ' · ' + esc(p.status) : ''}${p.side ? ' · 간 김에' : ''}</small></span><span class="st">${s.done ? '다녀옴 ' + esc((s.date || '').slice(5).replace('-', '.')) : s.want ? '♥' : ''}</span></button>`; }).join('') : '<p class="empty">여기에 해당하는 곳이 아직 없어요.</p>';
 }
 function renderProg() {
   const t = PUB.length, d = PUB.filter(p => st(p.id).done).length;
@@ -458,9 +468,10 @@ function open(id) {
   const reelU = mine.find(m => m.k === 'reel');
   const q = encodeURIComponent(short(p.name));
   $('#sbody').innerHTML = `<button class="closeB" id="closeB" aria-label="닫기">×</button>
-   <span class="chip" style="background:${catColor(p.cat)}">${esc(p.order)} · ${esc(p.cat || '장소')}</span>${p.io ? `<span class="chip">${esc(p.io)}</span>` : ''}${p.size ? `<span class="chip">규모 ${esc(p.size)}</span>` : ''}${p.status ? `<span class="chip warn">${esc(p.status)}</span>` : ''}
+   <span class="chip" style="background:${catColor(p.cat)}">${esc(p.order)} · ${esc(p.cat || '장소')}</span>${p.io ? `<span class="chip">${esc(p.io)}</span>` : ''}${p.size ? `<span class="chip">규모 ${esc(p.size)}</span>` : ''}${p.status ? `<span class="chip warn">${esc(p.status)}</span>` : ''}${p.side ? '<span class="chip side">간 김에 들르기 좋은 곳</span>' : ''}
    <div class="titlerow"><div><h2 id="sname">${esc(p.name)}</h2><div class="addr">${esc(p.addr)}</div></div>${s.done ? `<span class="pstamp">${PH[id] ? `<img src="${PH[id]}" alt="내 사진 도장">` : '<em>다녀<br>왔어요</em>'}</span>` : ''}</div>
    ${p.statusNote ? `<div class="statusbox">${esc(p.statusNote)}</div>` : ''}
+   ${nearHTML(p)}
    <div class="acts"><button class="btn main${s.done ? ' done' : ''}" id="doneB">${s.done ? '도장 지우기' : '다녀왔어요! 도장 쾅'}</button><button class="btn heart" id="wantB" aria-pressed="${!!s.want}">♥ 가고 싶어요</button></div>
    <label class="btn small" for="phIn">${PH[id] ? '사진 도장 바꾸기' : '사진으로 도장 찍기'}</label><input type="file" id="phIn" accept="image/*" hidden>${PH[id] ? ' <button class="btn small" id="phDel">사진 빼기</button>' : ''}
    <table class="info">
@@ -483,6 +494,18 @@ function open(id) {
   $('#closeB').onclick = close;
   showSheet();
 }
+/* 가까이 있는 곳: 이 장소의 '가까이 있는 곳' 칸 + 이 장소를 '가까이 있는 곳'으로 적은 간 김에 장소 */
+function nearHTML(p) {
+  const btn = q => `<button data-id="${esc(q.id)}"><i style="background:${catColor(q.cat)}"></i>${esc(short(q.name))}</button>`;
+  const mine = p.near.map(id => BY[id]).filter(q => q && q.pub && q.id !== p.id);
+  const back = PUB.filter(q => q.side && q.id !== p.id && q.near.includes(p.id) && !mine.includes(q));
+  let h = '';
+  if (p.side) h += `<p>규모가 작아서 여기만 오기보다 근처에 갔을 때 들르기 좋아요.</p>`;
+  if (mine.length) h += `<h3>${p.side ? '같이 가면 좋은 곳' : '가까이 있는 곳'}</h3><div class="nb">${mine.map(btn).join('')}</div>`;
+  if (back.length) h += `<h3 style="margin-top:${mine.length ? 10 : 0}px">간 김에 들르기 좋은 곳</h3><div class="nb">${back.map(btn).join('')}</div>`;
+  return h ? `<div class="nearbox">${h}</div>` : '';
+}
+document.addEventListener('click', e => { const b = e.target.closest('.nearbox button[data-id]'); if (b) open(b.dataset.id); });
 function openGroup(ms) {
   $('#sbody').innerHTML = `<button class="closeB" id="closeB" aria-label="닫기">×</button>
    <span class="chip">같은 건물</span><h2 id="sname">${esc(ms[0].group || '이 건물')}</h2><div class="addr">${esc(ms[0].addr)}</div>
@@ -499,7 +522,7 @@ $('#shade').onclick = close;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 $('#list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) open(b.dataset.id); });
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderList(); });
-$('#legend').innerHTML = Object.entries(CAT).map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
+$('#legend').innerHTML = Object.entries(CAT).map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('') + '<span><i class="sm" style="background:#e7dccb"></i>작은 핀 = 간 김에 들르는 곳</span>';
 
 /* ---------- 이번 주 띠 ---------- */
 function renderWeek(rows) {
