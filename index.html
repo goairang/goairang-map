@@ -82,7 +82,7 @@ h1{font:700 clamp(30px,6vw,44px)/1.08 "Gowun Batang",serif;margin:4px 0 0;text-w
 .pin.closed .dot{opacity:.45}
 .pin .nm{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font:700 12px "Gowun Dodum";color:#3A2418;background:#fffdf8e6;border-radius:8px;padding:1px 6px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .near .pin .nm{display:block}
-.pin .stp{position:absolute;left:50%;top:-25px;transform:translateX(-50%) rotate(-12deg);width:42px;height:42px;background:url(seal-star.webp) center/contain no-repeat;display:grid;place-items:center;filter:drop-shadow(0 2px 2px rgba(40,10,5,.45));animation:pop .45s ease-out;pointer-events:none}
+.pin .stp{position:absolute;left:50%;top:-25px;transform:translateX(-50%) rotate(-12deg);width:42px;height:42px;background:url(seal-flag.webp) center/contain no-repeat;display:grid;place-items:center;filter:drop-shadow(0 2px 2px rgba(40,10,5,.45));animation:pop .45s ease-out;pointer-events:none}
 .pin .stp.ph{background-image:url(seal-blank.webp)}
 .pin .stp img{width:60%;height:60%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px #5a0d10}
 @keyframes pop{0%{transform:translateX(-50%) scale(2.2) rotate(-40deg);opacity:0}100%{transform:translateX(-50%) scale(1) rotate(-14deg);opacity:1}}
@@ -108,6 +108,11 @@ h1{font:700 clamp(30px,6vw,44px)/1.08 "Gowun Batang",serif;margin:4px 0 0;text-w
 .item .n{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 16px "Gaegu";color:#3A2418;overflow:hidden}
 .item .n img{width:100%;height:100%;object-fit:cover}
 .item b{display:block}.item small{color:var(--sub);font-size:13px}
+.item .lseal{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.item .lseal i{width:50px;height:50px;display:grid;place-items:center;background:url(seal-explored.webp) center/contain no-repeat;transform:rotate(-8deg);filter:drop-shadow(0 2px 2px rgba(40,10,5,.35))}
+.item .lseal i.ph{background-image:url(seal-blank.webp)}
+.item .lseal img{width:62%;height:62%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px #5a0d10}
+.item .lseal time{font:700 13px "Gaegu";color:var(--sub);line-height:1}
 .item .st{margin-left:auto;font:700 14px "Gaegu";color:var(--stamp);white-space:nowrap}
 .listhint{color:var(--sub);font-size:14px;margin:-4px 0 12px}
 .list[hidden],.listhint[hidden]{display:none}
@@ -143,6 +148,7 @@ h1{font:700 clamp(30px,6vw,44px)/1.08 "Gowun Batang",serif;margin:4px 0 0;text-w
 .titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
 .sheet h2{font:700 25px/1.2 "Gowun Batang",serif;margin:0 0 4px}
 .addr{color:var(--sub);font-size:14px}
+.pstamp:empty{background-image:url(seal-explored.webp)}
 .pstamp{flex:none;display:grid;place-items:center;width:96px;height:96px;background:url(seal-blank.webp) center/contain no-repeat;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px rgba(40,10,5,.4))}
 .pstamp img{width:62%;height:62%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #5a0d10}
 .pstamp em{color:#f1d6a2;font:700 17px/1.1 "Gowun Batang",serif;font-style:normal;text-align:center;text-shadow:0 -1px 0 rgba(0,0,0,.5),0 1px 0 rgba(255,170,150,.25)}
@@ -454,7 +460,7 @@ let filter = null;
 function renderList() {
   $('#list').hidden = !filter; $('#listhint').hidden = !!filter; if (!filter) return;
   const L = PUB.filter(p => { const s = st(p.id); return filter === 'all' || (filter === 'todo' && !s.done) || (filter === 'done' && s.done) || (filter === 'want' && s.want) || (filter === 'in' && p.io === '실내') || (filter === 'out' && p.io === '야외') || (filter === 'main' && !p.side); });
-  $('#list').innerHTML = L.length ? L.map(p => { const s = st(p.id); return `<button class="item" data-id="${esc(p.id)}"><span class="n" style="background:${catColor(p.cat)}">${s.done && PH[p.id] ? `<img src="${PH[p.id]}" alt="">` : esc(p.order)}</span><span><b>${esc(p.name)}</b><small>${esc(p.cat || '')}${p.io ? ' · ' + esc(p.io) : ''}${p.status ? ' · ' + esc(p.status) : ''}${p.side ? ' · 간 김에' : ''}</small></span><span class="st">${s.done ? '탐험 완료 ' + esc((s.date || '').slice(5).replace('-', '.')) : s.want ? '♥' : ''}</span></button>`; }).join('') : '<p class="empty">여기에 해당하는 곳이 아직 없어요.</p>';
+  $('#list').innerHTML = L.length ? L.map(p => { const s = st(p.id); return `<button class="item" data-id="${esc(p.id)}"><span class="n" style="background:${catColor(p.cat)}">${esc(p.order)}</span><span><b>${esc(p.name)}</b><small>${esc(p.cat || '')}${p.io ? ' · ' + esc(p.io) : ''}${p.status ? ' · ' + esc(p.status) : ''}${p.side ? ' · 간 김에' : ''}</small></span>${s.done ? `<span class="lseal"><i class="${PH[p.id] ? 'ph' : ''}" aria-label="탐험 완료">${PH[p.id] ? `<img src="${PH[p.id]}" alt="">` : ''}</i><time>${esc((s.date || '').slice(5).replace('-', '.'))}</time></span>` : `<span class="st">${s.want ? '♥' : ''}</span>`}</button>`; }).join('') : '<p class="empty">여기에 해당하는 곳이 아직 없어요.</p>';
 }
 function renderProg() {
   const t = PUB.length, d = PUB.filter(p => st(p.id).done).length;
@@ -481,7 +487,7 @@ function open(id) {
   const q = encodeURIComponent(short(p.name));
   $('#sbody').innerHTML = `<button class="closeB" id="closeB" aria-label="닫기">×</button>
    <span class="chip" style="background:${catColor(p.cat)}">${esc(p.order)} · ${esc(p.cat || '장소')}</span>${p.io ? `<span class="chip">${esc(p.io)}</span>` : ''}${p.size ? `<span class="chip">규모 ${esc(p.size)}</span>` : ''}${p.status ? `<span class="chip warn">${esc(p.status)}</span>` : ''}${p.side ? '<span class="chip side">간 김에 들르기 좋은 곳</span>' : ''}
-   <div class="titlerow"><div><h2 id="sname">${esc(p.name)}</h2><div class="addr">${esc(p.addr)}</div></div>${s.done ? `<span class="pstamp">${PH[id] ? `<img src="${PH[id]}" alt="내 사진 도장">` : '<em>탐험<br>완료</em>'}</span>` : ''}</div>
+   <div class="titlerow"><div><h2 id="sname">${esc(p.name)}</h2><div class="addr">${esc(p.addr)}</div></div>${s.done ? `<span class="pstamp">${PH[id] ? `<img src="${PH[id]}" alt="내 사진 도장">` : ''}</span>` : ''}</div>
    ${p.statusNote ? `<div class="statusbox">${esc(p.statusNote)}</div>` : ''}
    ${nearHTML(p)}
    <div class="acts"><button class="btn main${s.done ? ' done' : ''}" id="doneB">${s.done ? '도장 지우기' : '탐험 완료! 도장 쾅'}</button><button class="btn heart" id="wantB" aria-pressed="${!!s.want}">♥ 다음 모험지</button></div>
