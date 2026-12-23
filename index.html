@@ -180,9 +180,137 @@ textarea,input[type=date]{width:100%;font:16px "Gowun Dodum";border:1.5px solid 
 .pick{display:grid;gap:10px;margin-top:10px}
 .toast{position:fixed;left:50%;top:max(18px,env(safe-area-inset-top));transform:translate(-50%,-120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font:700 16px "Gaegu";transition:transform .3s;z-index:200;max-width:90vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
+
+/* ---------- 첫 화면: 접힌 지도 펼치기 (처음 열 때 한 번) ---------- */
+.intro{display:none;outline:none}
+html.intro-on{overflow:hidden}
+html.intro-on .intro{display:block;position:fixed;inset:0;z-index:300;overflow:hidden;color:#4a2d16;background:radial-gradient(ellipse at 50% 42%,#6a4a2e 0,#40291a 48%,#1f130b 100%);transition:opacity .7s ease}
+.intro .view{position:absolute;inset:0 0 56px;display:grid;place-items:center;perspective:1500px;opacity:0;transition:transform .8s ease-in}
+.intro .view>*{grid-area:1/1}
+.intro .shadow{width:var(--w);height:var(--h);border-radius:6px;background:rgba(12,6,2,.5);box-shadow:0 14px 34px 12px rgba(12,6,2,.5);transform:scale(var(--s0))}
+.intro .fold{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:scale(var(--s0))}
+.intro .p{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d}
+.intro .p .p{left:100%}
+.intro .p.l1{left:-100%;transform-origin:100% 50%;transform:rotateY(178deg)}
+.intro .p.r1{left:100%;transform-origin:0 50%;transform:rotateY(178deg)}
+.intro .p.r2{transform-origin:0 50%;transform:rotateY(-178deg)}
+.intro .p.r3{transform-origin:0 50%;transform:rotateY(178deg)}
+.intro .f{position:absolute;inset:0 -.4px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#f3dfb0 url(paper.jpg) 0 0/420px;overflow:hidden}
+.intro .f svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.intro .f::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(84,48,14,.26),rgba(84,48,14,.05) 16%,transparent 45%,rgba(255,250,228,.28) 97%,rgba(84,48,14,.2))}
+.intro .f.odd::after{transform:scaleX(-1)}
+.intro .f u{position:absolute;inset:0;background:#2b1707;opacity:.5;z-index:1}
+.intro .f.back{transform:rotateY(180deg);background-color:#e8cf9a;background-blend-mode:multiply}
+.intro .cover{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--h)*.055) 0 calc(var(--h)*.075)}
+.intro .cover::before{content:"";position:absolute;inset:calc(var(--w)*.09);border:1.4px solid #7a5230;box-shadow:inset 0 0 0 2px #e8cf9a,inset 0 0 0 3px #7a523088}
+.intro .cover b{writing-mode:vertical-rl;font:700 calc(var(--w)*.33)/1 "Gowun Batang",serif;letter-spacing:.06em;white-space:nowrap;margin-top:calc(var(--h)*.03)}
+.intro .cover img{position:relative;z-index:2;width:calc(var(--w)*.74);height:auto;filter:drop-shadow(0 2px 2px rgba(40,10,5,.5))}
+.intro .skip{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:46px;padding:0 24px;border-radius:23px;border:1.5px solid #e9d3a4;background:rgba(31,19,11,.72);color:#fbf0d4;font:700 16px "Gowun Dodum",sans-serif;cursor:pointer;z-index:5}
+.intro.go .view{animation:inShow .6s ease-out forwards}
+.intro.go .cover img{animation:inSeal .5s ease-in .95s forwards}
+.intro.go .fold{animation:inFold 1.9s cubic-bezier(.45,.05,.25,1) 1.3s forwards}
+.intro.go .shadow{animation:inShadow 1.9s cubic-bezier(.45,.05,.25,1) 1.3s forwards}
+.intro.go .l1{animation:inOpen 1.05s cubic-bezier(.45,.05,.3,1) 1.3s forwards}
+.intro.go .r1,.intro.go .r2,.intro.go .r3{animation:inOpen 1.5s cubic-bezier(.45,.05,.25,1) 1.7s forwards}
+.intro.go .f u{animation:inLight 1.5s ease-out 1.7s forwards}
+.intro.out{opacity:0!important;pointer-events:none}
+.intro.out .view{transform:scale(1.3)}
+@keyframes inShow{from{opacity:0}to{opacity:1}}
+@keyframes inSeal{35%{transform:scale(1.14) rotate(-7deg);opacity:1}100%{transform:scale(1.5) rotate(10deg);opacity:0}}
+@keyframes inFold{to{transform:translateX(calc(var(--w)*-1)) scale(1)}}
+@keyframes inShadow{12%{transform:scale(var(--s0));opacity:0}13%{transform:scale(4.9,.99);opacity:0}80%{opacity:0}100%{transform:scale(4.9,.99);opacity:1}}
+@keyframes inOpen{to{transform:rotateY(0deg)}}
+@keyframes inLight{to{opacity:0}}
 </style>
 </head>
 <body>
+<!-- 첫 화면: 접힌 지도가 펼쳐져요. 처음 열 때 한 번만 나와요 (다시 보기: goairang.com/#펼치기) -->
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="접힌 지도가 펼쳐지는 첫 화면" tabindex="-1">
+<svg class="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<clipPath id="iSea"><path d="M930 40C902 92 936 130 908 178C884 220 906 262 872 300C846 330 866 372 832 402C808 424 822 462 790 486C766 504 742 498 722 520C700 544 668 520 646 546C628 568 664 590 660 622C656 652 618 652 602 628C588 606 566 612 560 584C554 560 528 566 520 590C512 616 532 640 506 668C482 692 494 728 462 744C440 756 446 792 414 800C388 806 372 780 346 790L268 792C240 806 226 780 198 796C168 812 150 790 122 806C98 820 78 800 40 812L0 812V1200H1000V40Z"/></clipPath>
+<radialGradient id="iAge" gradientUnits="userSpaceOnUse" cx="500" cy="600" r="800"><stop offset=".55" stop-color="#8a5418" stop-opacity="0"/><stop offset=".85" stop-color="#8a5418" stop-opacity=".22"/><stop offset="1" stop-color="#6a3a0c" stop-opacity=".5"/></radialGradient>
+<g id="iM"><path d="M-44 0C-30 -22 -20 -52 -2 -62C12 -50 24 -22 44 0"/><path d="M-2 -62C4 -44 -6 -34 4 -18M12 -44C16 -32 14 -24 22 -10M20 -30C24 -22 26 -14 32 -4" stroke-width="2"/></g>
+<g id="iT"><path d="M0 0V-12M0 -12C-14 -12 -14 -30 -4 -32C-2 -42 12 -40 11 -30C20 -26 14 -12 0 -12Z"/></g>
+<path id="iW" d="M-36 0C-28 -12 -18 -12 -12 0C-4 -12 6 -12 12 0C20 -12 30 -12 36 0"/>
+<g id="iArt" fill="none" stroke="#5c3a1c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<rect width="1000" height="1200" fill="url(#iAge)" stroke="none"/>
+<g clip-path="url(#iSea)"><path d="M930 40C902 92 936 130 908 178C884 220 906 262 872 300C846 330 866 372 832 402C808 424 822 462 790 486C766 504 742 498 722 520C700 544 668 520 646 546C628 568 664 590 660 622C656 652 618 652 602 628C588 606 566 612 560 584C554 560 528 566 520 590C512 616 532 640 506 668C482 692 494 728 462 744C440 756 446 792 414 800C388 806 372 780 346 790L268 792C240 806 226 780 198 796C168 812 150 790 122 806C98 820 78 800 40 812L0 812V1200H1000V40Z" fill="#7d8f78" fill-opacity=".17" stroke="none"/><g stroke="#5f6f5c" stroke-opacity=".17"><path d="M930 40C902 92 936 130 908 178C884 220 906 262 872 300C846 330 866 372 832 402C808 424 822 462 790 486C766 504 742 498 722 520C700 544 668 520 646 546C628 568 664 590 660 622C656 652 618 652 602 628C588 606 566 612 560 584C554 560 528 566 520 590C512 616 532 640 506 668C482 692 494 728 462 744C440 756 446 792 414 800C388 806 372 780 346 790M268 792C240 806 226 780 198 796C168 812 150 790 122 806C98 820 78 800 40 812" stroke-width="84"/><path d="M930 40C902 92 936 130 908 178C884 220 906 262 872 300C846 330 866 372 832 402C808 424 822 462 790 486C766 504 742 498 722 520C700 544 668 520 646 546C628 568 664 590 660 622C656 652 618 652 602 628C588 606 566 612 560 584C554 560 528 566 520 590C512 616 532 640 506 668C482 692 494 728 462 744C440 756 446 792 414 800C388 806 372 780 346 790M268 792C240 806 226 780 198 796C168 812 150 790 122 806C98 820 78 800 40 812" stroke-width="54"/><path d="M930 40C902 92 936 130 908 178C884 220 906 262 872 300C846 330 866 372 832 402C808 424 822 462 790 486C766 504 742 498 722 520C700 544 668 520 646 546C628 568 664 590 660 622C656 652 618 652 602 628C588 606 566 612 560 584C554 560 528 566 520 590C512 616 532 640 506 668C482 692 494 728 462 744C440 756 446 792 414 800C388 806 372 780 346 790M268 792C240 806 226 780 198 796C168 812 150 790 122 806C98 820 78 800 40 812" stroke-width="26"/><path d="M560 700C590 684 622 704 628 738C634 774 604 806 576 798C546 790 532 722 560 700Z" stroke-width="54"/><path d="M560 700C590 684 622 704 628 738C634 774 604 806 576 798C546 790 532 722 560 700Z" stroke-width="26"/></g></g>
+<path d="M930 40C902 92 936 130 908 178C884 220 906 262 872 300C846 330 866 372 832 402C808 424 822 462 790 486C766 504 742 498 722 520C700 544 668 520 646 546C628 568 664 590 660 622C656 652 618 652 602 628C588 606 566 612 560 584C554 560 528 566 520 590C512 616 532 640 506 668C482 692 494 728 462 744C440 756 446 792 414 800C388 806 372 780 346 790M268 792C240 806 226 780 198 796C168 812 150 790 122 806C98 820 78 800 40 812" stroke-width="5"/><path d="M346 790C330 740 350 700 326 650C302 600 330 560 338 510C348 450 398 420 412 360C424 306 402 260 424 206C440 160 424 110 436 40M268 792C262 740 282 700 264 648C248 596 272 548 284 500C298 440 350 410 364 350C376 300 356 258 376 200C390 156 376 104 388 40" stroke-width="3.6"/>
+<path d="M560 700C590 684 622 704 628 738C634 774 604 806 576 798C546 790 532 722 560 700Z" fill="#f7e6ba" stroke-width="4.4"/>
+<path d="M392 130C404 146 398 168 392 184M382 330C390 352 372 374 362 390M300 540C310 566 292 590 290 612M296 690C306 712 300 738 304 760" stroke-width="2" stroke-opacity=".6"/>
+<path d="M24 24H976V1176H24Z" stroke-width="5"/><path d="M38 38H962V1162H38Z" stroke-width="2"/>
+<use href="#iM" transform="translate(540 210) scale(1.15)"/><use href="#iM" transform="translate(622 240) scale(1.35)"/><use href="#iM" transform="translate(700 206) scale(1)"/><use href="#iM" transform="translate(470 430) scale(0.9)"/><use href="#iM" transform="translate(545 452) scale(1.15)"/><use href="#iM" transform="translate(690 400) scale(1.05)"/><use href="#iM" transform="translate(760 330) scale(0.85)"/><use href="#iM" transform="translate(140 300) scale(1.1)"/><use href="#iM" transform="translate(220 330) scale(1.3)"/><use href="#iM" transform="translate(120 560) scale(0.85)"/><use href="#iM" transform="translate(402 690) scale(0.8)"/><use href="#iM" transform="translate(585 762) scale(0.62)"/>
+<use href="#iT" transform="translate(500 330) scale(1)"/><use href="#iT" transform="translate(536 342) scale(0.9)"/><use href="#iT" transform="translate(600 330) scale(1)"/><use href="#iT" transform="translate(812 220) scale(1)"/><use href="#iT" transform="translate(838 236) scale(0.85)"/><use href="#iT" transform="translate(780 238) scale(0.9)"/><use href="#iT" transform="translate(92 420) scale(1)"/><use href="#iT" transform="translate(126 434) scale(0.9)"/><use href="#iT" transform="translate(190 450) scale(1)"/><use href="#iT" transform="translate(214 662) scale(1)"/><use href="#iT" transform="translate(184 676) scale(0.9)"/><use href="#iT" transform="translate(96 710) scale(0.95)"/><use href="#iT" transform="translate(420 560) scale(1)"/><use href="#iT" transform="translate(450 572) scale(0.85)"/><use href="#iT" transform="translate(640 470) scale(0.9)"/>
+<use href="#iW" transform="translate(760 640) scale(1)"/><use href="#iW" transform="translate(900 540) scale(0.9)"/><use href="#iW" transform="translate(700 760) scale(0.9)"/><use href="#iW" transform="translate(120 900) scale(1)"/><use href="#iW" transform="translate(230 960) scale(0.85)"/><use href="#iW" transform="translate(470 880) scale(0.9)"/><use href="#iW" transform="translate(660 890) scale(0.8)"/><use href="#iW" transform="translate(930 690) scale(0.7)"/><use href="#iW" transform="translate(95 1080) scale(0.8)"/><use href="#iW" transform="translate(900 1100) scale(0.8)"/>
+<g transform="translate(262 880)"><path d="M-46 8C-34 34 34 34 48 6L-46 8ZM0 6V-66" fill="#f7e6ba"/><path d="M4 -62C36 -44 40 -20 34 -4H4ZM-5 -52C-28 -34 -34 -18 -32 -4H-5Z" fill="#f7e6ba"/><path d="M0 -66L18 -74L0 -80Z" fill="#a8322b" stroke="#7a1f1b"/></g>
+<g transform="translate(560 905)"><path d="M-50 22C-56 -14 -14 -28 18 -16C36 -10 46 -2 58 -18C56 -30 48 -34 46 -42C58 -42 64 -36 68 -28C74 -36 82 -40 92 -36C88 -26 80 -20 72 -14C68 10 50 24 26 24Z" fill="#f7e6ba"/><path d="M-50 10C-34 18 -20 14 -12 6"/><circle cx="-26" cy="-2" r="2.6" fill="#5c3a1c"/><path d="M-14 -28C-16 -44 -30 -48 -36 -40M-14 -28C-12 -46 2 -50 8 -42"/></g>
+<g transform="translate(828 852)" stroke-width="2.8"><circle r="66"/><circle r="56" stroke-width="1.6"/><path d="M0 -92L13 -13L92 0L13 13L0 92L-13 13L-92 0L-13 -13Z" fill="#f7e6ba"/><path d="M0 -92V0L13 -13ZM92 0H0L13 13ZM0 92V0L-13 13ZM-92 0H0L-13 -13Z" fill="#5c3a1c"/><path d="M34 -34L46 -46M34 34L46 46M-34 34L-46 46M-34 -34L-46 -46"/><text y="-102" text-anchor="middle" font-family="Gowun Batang,serif" font-weight="700" font-size="34" fill="#5c3a1c" stroke="none">북</text></g>
+<g transform="translate(842 470)"><path d="M-9 0L-6 -44H6L9 0ZM-9 -44H9M-5 -44V-56H5V-44M-6 -56L0 -66L6 -56Z" fill="#f7e6ba"/><path d="M14 -52L34 -60M14 -48L36 -46" stroke-width="2"/></g>
+<path d="M176 520C230 470 196 420 262 400C330 384 420 500 500 500C590 502 590 380 660 330" stroke="#a8322b" stroke-width="6" stroke-dasharray="17 15"/><path d="M660 330C730 290 800 330 770 420" stroke="#a8322b" stroke-width="6" stroke-dasharray="17 15"/>
+<circle cx="172" cy="526" r="9" fill="#a8322b" stroke="#7a1f1b"/>
+<path d="M750 432L786 466M786 430L750 468" stroke="#a8322b" stroke-width="10"/>
+<g><path d="M150 1012C300 996 700 996 850 1012L842 1104C700 1090 300 1090 158 1104Z" fill="#f7e6ba" stroke-width="4"/><path d="M152 1034L92 1046L116 1086L88 1126L160 1116M848 1034L908 1046L884 1086L912 1126L840 1116" /><text x="500" y="1068" text-anchor="middle" font-family="Gowun Batang,serif" font-weight="700" font-size="54" fill="#4a2d16" stroke="none">아이랑 부산 나들이 지도</text></g>
+</g></defs></svg>
+<div class="view" aria-hidden="true"><div class="shadow"></div><div class="fold" id="introFold"></div></div>
+<button class="skip" id="introSkip" type="button">건너뛰기</button>
+</div>
+<script>
+{
+  const IK = 'airang-intro-v1';  // 첫 화면을 모두에게 한 번 더 보여 주고 싶으면 v1 → v2로 바꿔요
+  const root = document.documentElement, box = document.getElementById('intro');
+  let hash = ''; try { hash = decodeURIComponent(location.hash); } catch (e) {}
+  const again = hash === '#펼치기';
+  let seen = false; try { seen = !!localStorage.getItem(IK); } catch (e) {}
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; // 휴대폰에서 '동작 줄이기'를 켠 분께는 보여 주지 않아요
+  if (calm || (!again && (seen || hash))) box.remove();
+  else {
+    try { localStorage.setItem(IK, '1'); } catch (e) {}
+    /* 화면 크기에 맞춘 면 크기 (5면) */
+    const fit = () => {
+      const vw = innerWidth, vh = innerHeight - 56;
+      const w = Math.floor(Math.min(vw - 28, (vh - 70) / 1.2, 620) / 5), h = Math.round(w * 6);
+      box.style.setProperty('--w', w + 'px'); box.style.setProperty('--h', h + 'px');
+      box.style.setProperty('--s0', Math.max(1, Math.min(1.5, (vh - 50) / h)).toFixed(3));
+    };
+    fit(); addEventListener('resize', fit);
+    /* 위아래가 살짝 닳은 종이 가장자리 */
+    const edge = n => { const x = Math.sin(n * 12.9898) * 43758.5453; return (x - Math.floor(x)) * .9; };
+    const clip = (i, flip) => {
+      const a = [], b = [];
+      for (let k = 0; k <= 8; k++) { const x = k * 12.5; a.push([x, edge(i * 8 + k + 1)]); b.unshift([x, 100 - edge(i * 8 + k + 90)]); }
+      const side = [20, 40, 60, 80];
+      const R = i === 4 ? side.map(y => [100 - edge(y) * 3, y]) : [], L = i === 0 ? side.slice().reverse().map(y => [edge(y + 5) * 3, y]) : [];
+      return 'polygon(' + [...a, ...R, ...b, ...L].map(([x, y]) => (flip ? 100 - x : x).toFixed(1) + '% ' + y.toFixed(2) + '%').join(',') + ')';
+    };
+    const face = (i, dark) => `<div class="f${i % 2 ? ' odd' : ''}" style="clip-path:${clip(i)}"><svg viewBox="${i * 200} 0 200 1200" preserveAspectRatio="none"><use href="#iArt"/></svg>${dark ? '<u></u>' : ''}</div>`;
+    const back = i => `<div class="f back" style="clip-path:${clip(i, 1)}"><u></u></div>`;
+    document.getElementById('introFold').innerHTML =
+      `${face(1)}<div class="p r1">${face(2, 1)}${back(2)}<div class="p r2">${face(3, 1)}${back(3)}<div class="p r3">${face(4, 1)}${back(4)}</div></div></div>` +
+      `<div class="p l1">${face(0)}<div class="f back cover" style="clip-path:${clip(0, 1)}"><b>아이랑 부산 나들이 지도</b><img src="seal-flag3.webp" alt="" width="155" height="160"></div></div>`;
+    root.classList.add('intro-on');
+    const skip = document.getElementById('introSkip');
+    let ended = false, timer = 0;
+    const end = () => {
+      if (ended) return; ended = true; clearTimeout(timer);
+      const wrap = document.querySelector('.wrap'); if (wrap) wrap.inert = false;
+      removeEventListener('resize', fit); document.removeEventListener('keydown', onKey);
+      box.classList.add('out');
+      setTimeout(() => { root.classList.remove('intro-on'); box.remove(); }, 750);
+    };
+    const onKey = e => { if (e.key === 'Escape') end(); };
+    skip.onclick = end; document.addEventListener('keydown', onKey);
+    document.addEventListener('DOMContentLoaded', () => { if (!ended) { document.querySelector('.wrap').inert = true; box.focus({ preventScroll: true }); } });
+    /* 그림·글꼴이 준비되면 시작 (늦어도 1.2초 뒤에는 시작) */
+    const pic = u => new Promise(ok => { const m = new Image(); m.onload = m.onerror = ok; m.src = u; });
+    const font = document.fonts && document.fonts.load ? document.fonts.load('700 24px "Gowun Batang"', '아이랑 부산 나들이 지도').catch(() => {}) : 0;
+    Promise.race([Promise.all([pic('paper.jpg'), pic('seal-flag3.webp'), font]), new Promise(ok => setTimeout(ok, 1200))]).then(() => {
+      if (ended) return;
+      box.classList.add('go'); timer = setTimeout(end, 4300);
+    });
+  }
+}
+</script>
+
 <div class="wrap">
 
 <header>
