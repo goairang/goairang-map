@@ -343,7 +343,7 @@ button.tcell{cursor:pointer}
 .phn{font-size:12.5px;line-height:1.5;color:var(--sub);margin:4px 2px 0}.phn button{font:inherit;color:inherit;background:none;border:0;padding:8px 4px;margin:-8px 0;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .pha{display:none}@media (hover:hover) and (pointer:fine){.phw.many .pha{display:grid;place-items:center;position:absolute;top:28%;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer;z-index:1}.pha.l{left:-6px}.pha.r{right:-6px}.phw .pha:disabled{visibility:hidden}}
 
-/* ---------- 첫 화면: 문장 → 말린 지도 펴기 → 깃발 꽂기 (처음 열 때 한 번) ---------- */
+/* ---------- 첫 화면: 문장 → 말린 지도 펴기 → 깃발 꽂기 (새로 들어올 때마다) ---------- */
 .intro{display:none;outline:none}
 html.intro-on{overflow:hidden}
 html.intro-on .intro{display:block;position:fixed;inset:0;z-index:300;overflow:hidden;color:#4a2d16;background:radial-gradient(ellipse at 50% 42%,#6a4a2e 0,#40291a 48%,#1f130b 100%);transition:opacity .7s ease}
@@ -422,7 +422,7 @@ html.intro-on .intro{display:block;position:fixed;inset:0;z-index:300;overflow:h
 <linearGradient id="njG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a6"/><stop offset=".45" stop-color="#d9a441"/><stop offset="1" stop-color="#a8701f"/></linearGradient>
 <linearGradient id="njK" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2521"/><stop offset=".4" stop-color="#1d1110"/><stop offset="1" stop-color="#120a09"/></linearGradient>
 </defs></svg>
-<!-- 첫 화면: 문장이 나온 뒤 돌돌 말린 지도가 펴지고 깃발이 꽂혀요. 처음 열 때 한 번만 나와요 (다시 보기: goairang.com/#펼치기) -->
+<!-- 첫 화면: 문장이 나온 뒤 돌돌 말린 지도가 펴지고 깃발이 꽂혀요. 새로 들어올 때마다 나와요 (다시 보기: goairang.com/#펼치기) -->
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="말린 지도가 펴지는 첫 화면" tabindex="-1">
 <svg class="defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <clipPath id="iSea"><path d="M930 40C902 92 936 130 908 178C884 220 906 262 872 300C846 330 866 372 832 402C808 424 822 462 790 486C766 504 742 498 722 520C700 544 668 520 646 546C628 568 664 590 660 622C656 652 618 652 602 628C588 606 566 612 560 584C554 560 528 566 520 590C512 616 532 640 506 668C482 692 494 728 462 744C440 756 446 792 414 800C388 806 372 780 346 790L268 792C240 806 226 780 198 796C168 812 150 790 122 806C98 820 78 800 40 812C0 822 -20 850 -64 838C-110 826 -130 860 -176 846C-226 830 -250 870 -300 852C-340 838 -380 860 -440 850V1200H1320V40Z"/></clipPath>
@@ -501,7 +501,9 @@ html.intro-on .intro{display:block;position:fixed;inset:0;z-index:300;overflow:h
   const again = hash === '#펼치기';
   let seen = false; try { seen = !!localStorage.getItem(IK); } catch (e) {}
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; // 휴대폰에서 '동작 줄이기'를 켠 분께는 보여 주지 않아요
-  if (calm || (!again && (seen || hash))) box.remove();
+  /* 새로 들어올 때마다 보여 줘요. 새로고침하거나 다른 곳에 갔다가 '뒤로'로 돌아왔을 때는 건너뛰어요 */
+  const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type || 'navigate';
+  if (calm || (!again && (hash || (seen && nav !== 'navigate')))) box.remove();
   else {
     try { localStorage.setItem(IK, '1'); } catch (e) {}
     const z = size(innerWidth, innerHeight), fit = () => fitBox(box, size(innerWidth, innerHeight));
@@ -517,7 +519,8 @@ html.intro-on .intro{display:block;position:fixed;inset:0;z-index:300;overflow:h
       setTimeout(() => { root.classList.remove('intro-on'); box.remove(); }, 750);
     };
     const onKey = e => { if (e.key === 'Escape') end(); };
-    document.getElementById('introSkip').onclick = end; document.addEventListener('keydown', onKey);
+    document.getElementById('introSkip').onclick = end; if (seen) box.onclick = end;   // 두 번째부터는 아무 데나 눌러도 넘어가요
+    document.addEventListener('keydown', onKey);
     document.addEventListener('DOMContentLoaded', () => { if (!ended) { document.querySelector('.wrap').inert = true; box.focus({ preventScroll: true }); } });
     /* 종이 그림·글꼴이 준비되면 시작 (늦어도 1.2초 뒤에는 시작) */
     const pic = new Promise(ok => { const m = new Image(); m.onload = m.onerror = ok; m.src = 'paper.jpg'; });
@@ -1198,9 +1201,9 @@ const TREASURES = [
   { id: 'crane-spring', fx: 'crane', name: '하얀 학의 깃털', gu: '동래구', spot: '동래온천', la: 35.2205, ln: 129.083,
     st: ['옛날에 다리가 아픈 하얀 학 한 마리가 따뜻한 샘물에 다리를 담갔어요.', '그랬더니 다리가 다 나아서 훨훨 날아갔대요.', '그 모습을 본 할머니도 아픈 다리를 담갔더니 나았다고 해요. 그 샘물이 바로 동래온천이에요.'],
     ask: '따뜻한 물에 발을 담그면 어떤 기분이 들어?', src: [['부산미래유산', 'https://www.busan.go.kr/futureheritage/future02/view?bbsNo=11&dataNo=5922'], ['한국학중앙연구원 위키', 'https://dh.aks.ac.kr/Edu/wiki/index.php/허심청']] },
-  { id: 'swift-horse', fx: 'horse', name: '바람처럼 달린 말의 편자', gu: '영도구', spot: '영도', la: 35.078, ln: 129.057,
+  { id: 'swift-horse', fx: 'horse', name: '바람처럼 달린 말', gu: '영도구', spot: '영도', la: 35.078, ln: 129.057,
     st: ['영도는 옛날에 말을 기르던 섬이었어요.', '여기에서 자란 말은 어찌나 빨리 달리는지 그림자도 따라오지 못했대요.', '그래서 그림자가 끊어진 섬, 절영도라고 불렀고 나중에 짧게 줄여 영도가 되었어요.'],
-    ask: '내 그림자보다 빨리 달릴 수 있을까? 한번 뛰어 보자!', src: [['한국민족문화대백과사전', 'https://encykorea.aks.ac.kr/Article/E0037296']] },
+    ask: '내 그림자보다 빨리 달릴 수 있을까? 한번 뛰어 보자!', src: [['한국민족문화대백과사전', 'https://encykorea.aks.ac.kr/Article/E0037296'], ['부산시 소식지', 'https://www.busan.go.kr/news/specnews/view?dataNo=66760']] },
   { id: 'dokkaebi', fx: 'light', name: '도깨비의 빨간 띠', gu: '동구', spot: '수정동', la: 35.1257, ln: 129.0427,
     st: ['어둑어둑한 산길에서 누가 아저씨의 손목을 덥석 잡았어요. 장난꾸러기 도깨비였지요.', '아저씨는 도깨비를 이기고 나무에 꽁꽁 묶어 두었대요.', '아침에 가 보니, 묶여 있던 것은 도깨비가 아니라 빗자루였답니다!'],
     ask: '우리 집 물건 중에 밤에 도깨비로 변할 것 같은 건 뭐야?', src: [['부산구술문화총서 11 「도깨비와 싸운 사람」(유을순 구술, 2020)', 'http://www.busandabom.net/data/history/ebook/MB_culture_story03.pdf']] },
@@ -1991,6 +1994,77 @@ TALES['moon-mermaid'] = {
   bub(g, t, a) { g.strokeStyle = `rgba(246,252,248,${.8 * a})`; g.lineWidth = 1.5; for (let j = 0; j < 16; j++) { const p = (t * (.10 + j % 4 * .025) + j * .137) % 1, r = 2.5 + j % 4 * 1.6; g.beginPath(); g.arc((j * 67) % 450 + Math.sin(t * 2 + j) * 5, 440 - p * 460, r, 0, 7); g.stroke(); } },
   waves(g, A, t, Y, k, d) { Y.forEach((y, j) => { const o = ((t * 14 * (j % 2 ? 1 : -1) * d + j * 25) % 50 + 50) % 50; for (let x = -50; x < 450; x += 450) g.drawImage(A[k], x + o, y - 8 + Math.sin(t * 1.7 + j + y) * 3, 450, 100); }); },
   glow(g, x, y, r, a) { if (a <= 0) return; const d = g.createRadialGradient(x, y, 1, x, y, r); d.addColorStop(0, `rgba(255,236,160,${a})`); d.addColorStop(.45, `rgba(253,218,128,${a * .4})`); d.addColorStop(1, 'rgba(250,206,110,0)'); g.fillStyle = d; g.fillRect(x - r, y - r, r * 2, r * 2); }
+};
+
+/* 바람처럼 달린 말 (영도구 절영도) */
+TALES['swift-horse'] = {
+  id: 'swift-horse',   // 어느 보물의 이야기인지 (TREASURES의 id)
+  img: ['past', 'sky3', 'turf', 'knob', 'whole', 'path', 'wday', 'run', 'sha', 'pose', 'sps', 'herd', 'fam', 'name'],
+  voice: () => ['t0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6'],   // 첫 장면은 말, 4장면 앞부분도 말 목소리
+  note: '섬 이름에 얽힌 이야기에 상상한 장면을 보태 꾸몄어요. 목소리는 컴퓨터로 만들었어요.<br>',
+  ask: '내 그림자보다 빨리 달릴 수 있을까? 한번 뛰어 보자!',
+  sc: [
+    { d: 8.4, v: 1.3, cap: '“히히힝! 안녕? 나는 바람처럼 빠른 말이야. 나랑 달리기할래?”', draw(g, t, A, K) {
+      const D = TALES['swift-horse'], u = 1 - Math.pow(1 - Math.min(1, Math.max(0, (t - .3) / 1.6)), 2), x = -190 + 400 * u; K.pic('sky3', -10, -10, 470, 470); K.puff(96 + t * 4, 74, 120, .8); K.puff(330 - t * 3, 120, 90, .6); D.turf(g, A, 0);
+      if (u < 1) { D.dark(g, A, 'run', 5, 480, Math.floor(t * 17) % 10, x, 402, 400, .528, .3); D.run(g, A, t, x, 402, 400, 17); D.dust(g, t, x - 120, 398, 1); if (t > .5) D.wind(g, t, x - 150, 250, 1 - u * .8); }
+      else { const b = t - 1.9, i = b < 1.5 ? 3 : t < 6.9 ? (Math.floor(b * 3.2) % 3 === 2 ? 1 : 0) : 2, r = b < 1.5 ? Math.sin(b * 4.2) * .04 : 0; D.dark(g, A, 'pose', 3, 560, i, 210, 402, 410, .467, .3); D.pose(g, A, i, 210, 402 + (i === 0 ? Math.sin(b * 9) * 1.2 : 0), 410, r); if (b < .7) D.dust(g, t, 190, 400, 1 - b / .7); }
+      if (t > 1.3 && t < 3.4) K.word('히히힝!', 112, 92 - (t - 1.3) * 7, 44, Math.min(1, (t - 1.3) * 6) * (1 - K.ez((t - 2.9) / .5)), -.1);
+      if (t < 1) { const a = 1 - K.ez(t), d = g.createRadialGradient(225, 235, 10, 225, 235, 330); d.addColorStop(0, `rgba(239,201,128,${a})`); d.addColorStop(.35, `rgba(186,124,56,${a})`); d.addColorStop(1, `rgba(74,45,26,${a})`); g.fillStyle = d; g.fillRect(0, 0, 450, 450); }   // 자개함의 빛이 걷히면서
+    } },
+    { d: 7.6, cap: '옛날 옛적, 부산 앞바다에 말을 기르는 푸른 섬이 있었어요.', draw(g, t, A, K) {
+      const D = TALES['swift-horse'], z = 1 + K.ez(t / 6) * .05, q = Math.floor(t * 1.3) % 4; g.save(); g.translate(225, 260); g.scale(z, z); g.translate(-225, -260); K.pic('past', 0, 0, 450, 450); K.puff(80 + t * 4, 62, 120, .8); K.puff(270 - t * 3, 108, 84, .6);
+      D.run(g, A, t, -60 + t * 66, 284, 104, 14); D.dust(g, t, -92 + t * 66, 283, .6, .4);
+      D.herd(g, A, t % 5 < 3.4 ? 2 : 3, 340, 356, 218, -1); D.herd(g, A, Math.floor(t * 1.7) % 2, 128, 366, 232, 1);
+      const p = (t * .8) % 1, up = p < .5, X = 214 + Math.sin(t * .8) * 34; D.shade(g, X + 4, 432, 34 - (up ? 10 : 0)); D.herd(g, A, up ? 5 : 4, X, 430 - (up ? Math.sin(p * 2 * Math.PI) * 20 : 0), 164, Math.cos(t * .8) > 0 ? 1 : -1); g.restore();
+    } },
+    { d: 7.4, cap: '그중 한 마리는 달리기를 정말 좋아했어요. 다그닥, 다그닥!', draw(g, t, A, K) {
+      const D = TALES['swift-horse'], x = 212 + Math.sin(t * .9) * 16; g.drawImage(A.sky3, -30 - t * 3, -12, 500, 500); K.puff(400 - t * 24, 70, 130, .8); K.puff(180 - t * 16, 116, 84, .6); D.turf(g, A, t * 250); D.wind(g, t, 40, 220, .7);
+      D.dark(g, A, 'run', 5, 480, Math.floor(t * 15) % 10, x, 398, 400, .528, .42); D.dust(g, t, x - 128, 396, 1); D.run(g, A, t, x, 396, 400, 15);
+      if (t > 3.9) { const a = Math.min(1, (t - 3.9) * 6); K.word('다그닥', 88, 96 + Math.sin(t * 15) * 3, 38, a, -.1); if (t > 4.5) K.word('다그닥!', 226, 74 + Math.cos(t * 15) * 3, 42, Math.min(1, (t - 4.5) * 6), .05); }
+    } },
+    { d: 7.6, cap: '“나 잡아 봐라!” 말이 쌩 달리자, 그림자가 헉헉 뒤처졌어요.', draw(g, t, A, K) {
+      const D = TALES['swift-horse'], u = K.ez((t - 1.3) / 1.4), v = K.ez((t - 1.9) / 4.6), sp = 250 + 170 * u, hx = 196 + 92 * u, sx = 196 - 190 * v; g.drawImage(A.sky3, -30 - t * 3, -12, 500, 500); K.puff(420 - t * 34, 66, 130, .8); K.puff(500 - t * 30, 118, 90, .6); D.turf(g, A, 250 * t + 85 * Math.max(0, t - 1.3)); D.wind(g, t, 60, 200, .6 + .4 * u); if (u > .4) D.wind(g, t + .5, 10, 280, u);
+      if (u < 1) D.dark(g, A, 'run', 5, 480, Math.floor(t * 15) % 10, hx, 366, 380, .528, .42 * (1 - u)); D.dust(g, t, hx - 118, 362, 1); D.run(g, A, t, hx, 364, 380, 15 + 5 * u);
+      if (u > 0) { g.save(); g.globalAlpha = .94 * u; D.sha(g, A, t, sx, 436, 330, .62, 11); g.restore(); }   // 뒤처지는 그림자
+      if (t > 1.7 && t < 4) K.word('쌩~!', 250, 74, 48, Math.min(1, (t - 1.7) * 6) * (1 - K.ez((t - 3.5) / .5)), -.08); if (t > 3.6) K.word('헉헉…', 92, 236 + Math.sin(t * 6) * 3, 36, Math.min(1, (t - 3.6) * 4), -.1);
+    } },
+    { d: 8.2, cap: '어찌나 빠른지 그림자도 따라오지 못했대요. 어? 그림자가 없네!', draw(g, t, A, K) {
+      const D = TALES['swift-horse'], u = 1 - Math.pow(1 - Math.min(1, t / 1.8), 2), x = -170 + 376 * u, b = t - 1.8; g.drawImage(A.sky3, 0, 0, 450, 450); K.puff(90 + t * 4, 76, 124, .8); K.puff(360 - t * 3, 124, 90, .6); D.waves(g, A, t, [300, 326, 352, 380, 408], 1); K.pic('knob', 0, 0, 450, 450);
+      if (b < 0) { D.dust(g, t, x - 120, 402, 1); D.run(g, A, t, x, 404, 390, 17); }
+      else { const f = b < 2.7 ? 1 : b < 3.7 ? 1 : b < 4.7 ? -1 : 1, i = b < 2.5 ? (Math.floor(b * 2) % 2 ? 1 : 2) : b < 4.7 ? 5 : Math.floor(b * 1.2) % 2 ? 4 : 0;
+        if (b > 2.3) { const a = K.ez((b - 2.3) / .5) * (.6 + .4 * Math.sin(t * 5)); g.save(); g.setLineDash([11, 9]); g.lineDashOffset = -t * 14; g.lineWidth = 3; g.strokeStyle = `rgba(74,79,118,${a})`; g.beginPath(); g.ellipse(206, 412, 128, 20, 0, 0, 7); g.stroke(); g.restore(); }   // 그림자가 있어야 할 자리
+        if (b < .8) D.dust(g, t, 250, 402, 1 - b / .8); D.pose(g, A, i, 206, 404, 400, 0, f);
+        if (b > 2.4) K.word('어?', 92, 104 - Math.min(1, b - 2.4) * 8, 46, Math.min(1, (b - 2.4) * 6), -.1); if (b > 3.7) [0, 1].forEach(j => K.word('?', 318 + j * 30, 118 - j * 20 + Math.sin(t * 3 + j) * 3, 34 + j * 6, .95 * Math.min(1, (b - 3.7 - j * .3) * 4 > 0 ? (b - 3.7 - j * .3) * 4 : 0), j ? .14 : -.1)); }
+    } },
+    { d: 7.8, cap: '그래서 그림자가 끊어진 섬, ‘절영도’⁠라고 불렀대요.', draw(g, t, A, K) {
+      const D = TALES['swift-horse'], z = 1.12 - K.ez(t / 3) * .12, k = t * 58, L = q => [40 + q, 346 + Math.sin(q / 340 * Math.PI) * 8]; g.save(); g.translate(225, 300); g.scale(z, z); g.translate(-225, -300); g.drawImage(A.sky3, -20, -4, 490, 490); K.puff(60 + t * 4, 190, 110, .7); K.puff(410 - t * 3, 176, 96, .65); D.waves(g, A, t, [318], 1); K.pic('whole', 0, 0, 450, 450);
+      const a = (k + 90) % 460 - 40, b = (k - 40 + 460) % 460 - 40; [[a, 0], [b, 1]].forEach(([q, w]) => { const [X, Y] = L(q); g.save(); g.globalAlpha = Math.max(0, Math.min(1, (q + 30) / 40, (390 - q) / 40)); if (w) D.sha(g, A, t, X, Y, 92, .8, 11); else { D.run(g, A, t, X, Y, 104, 17); } g.restore(); });
+      D.waves(g, A, t, [366, 392, 420, 446], -1); g.restore(); D.plate(g, K, A, 'name', 210, 68, t - 2.4);
+      if (t > 3) [[64, 110, 0], [350, 118, .3], [226, 138, .7]].forEach(([x, y, s]) => K.star(x, y, 14 * Math.sin(Math.min(1, Math.max(0, (t - 3 - s) / 1)) * Math.PI)));
+    } },
+    { d: 8.6, cap: '지금은 짧게 ‘영도’라고 불러요. 어? 그림자가 이제야 도착했나?', draw(g, t, A, K) {
+      const D = TALES['swift-horse'], s = 1 - K.ez(t / 6) * .12, w = 214 * s, fy = 392 - 26 * K.ez(t / 6), h = Math.abs(Math.sin(t * 4.2)) * 3, i = Math.floor(t * 2.7) % 2, u = 1 - Math.pow(1 - Math.min(1, Math.max(0, (t - 3.2) / 1.9)), 1.8), x = -150 + 240 * u, b = t - 5.1; K.pic('path', 0, 0, 450, 450); K.puff(80 + t * 4, 66, 120, .8); K.puff(290 - t * 3, 110, 84, .6);
+      const X = 250; g.fillStyle = 'rgba(70,44,20,.2)'; g.beginPath(); g.ellipse(X, fy + 1, w * .37, 6, 0, 0, 7); g.fill(); g.drawImage(A.fam, i * 520, 0, 520, 520, X - w / 2, fy - w * .79 - h, w, w);
+      if (t > 3.2) { g.save(); g.globalAlpha = .95; if (b < 0) { D.dust(g, t, x - 80, 440, .8, .8); D.sha(g, A, t, x, 440, 222, .8, 13); } else D.sps(g, A, t < 7.3 ? Math.floor(b * 3.4) % 2 : 2, x, 440 + (t < 7.3 ? Math.sin(b * 10) * 1.6 : -Math.abs(Math.sin(b * 6)) * 4), 222, .8); g.restore(); }
+      if (t > 3.9 && t < 7.4) K.word('헉헉…', 84, 216 + Math.sin(t * 6) * 3, 36, Math.min(1, (t - 3.9) * 4) * (1 - K.ez((t - 6.9) / .5)), -.1);
+      if (t > 7.3) [[60, 244, 0], [128, 220, .2]].forEach(([p, q, r]) => K.star(p, q, 14 * Math.sin(Math.min(1, Math.max(0, (t - 7.3 - r) / .9)) * Math.PI)));
+    } }
+  ],
+  /* 이 이야기에서만 쓰는 붓. x,y는 발밑 */
+  run(g, A, t, x, y, w, f) { const i = Math.floor(t * f) % 10; g.drawImage(A.run, i % 5 * 480, Math.floor(i / 5) * 480, 480, 480, x - w * .528, y - w * .867, w, w); },
+  sha(g, A, t, x, y, w, sy, f) { const i = Math.floor(t * f) % 10; g.save(); g.translate(x, y); g.scale(1, sy); g.drawImage(A.sha, i % 5 * 480, Math.floor(i / 5) * 480, 480, 480, -w * .528, -w * .867, w, w); g.restore(); },   // 땅 위를 달리는 그림자
+  sps(g, A, i, x, y, w, sy) { g.save(); g.translate(x, y); g.scale(1, sy); g.drawImage(A.sps, i * 480, 0, 480, 480, -w * .467, -w * .867, w, w); g.restore(); },
+  pose(g, A, i, x, y, w, r, f) { g.save(); g.translate(x, y); g.scale(f || 1, 1); g.rotate(r || 0); g.drawImage(A.pose, i % 3 * 560, Math.floor(i / 3) * 560, 560, 560, -w * .467, -w * .867, w, w); g.restore(); },   // 0 말하기 1 서기 2 웃기 3 앞발 들기 4 내려다보기 5 놀라기
+  herd(g, A, i, x, y, w, f) { g.save(); g.translate(x, y); g.scale(f, 1); g.drawImage(A.herd, i % 3 * 420, Math.floor(i / 3) * 420, 420, 420, -w * .467, -w * .867, w, w); g.restore(); },
+  dark(g, A, k, c, px, i, x, y, w, ax, al) {   // 발밑에 드리운 진짜 그림자: 같은 그림을 어둡게 눕혀요
+    const n = '_' + k; if (!A[n]) { const e = document.createElement('canvas'); e.width = A[k].naturalWidth || A[k].width; e.height = A[k].naturalHeight || A[k].height; const q = e.getContext('2d'); q.drawImage(A[k], 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#3c4168'; q.fillRect(0, 0, e.width, e.height); A[n] = e; }
+    g.save(); g.globalAlpha = al; g.translate(x, y - 3); g.transform(1, 0, -.35, -.26, 0, 0); g.drawImage(A[n], i % c * px, Math.floor(i / c) * px, px, px, -w * ax, -w * .867, w, w); g.restore(); },
+  turf(g, A, o) { const n = Math.floor(o / 450), r = o - n * 450; [0, 1].forEach(j => { g.save(); if ((n + j) % 2) { g.translate(j * 450 - r + 450.5, 0); g.scale(-1, 1); } else g.translate(j * 450 - r, 0); g.drawImage(A.turf, 0, 0, 451, 450); g.restore(); }); },
+  shade(g, x, y, r) { g.fillStyle = 'rgba(60,70,40,.2)'; g.beginPath(); g.ellipse(x, y, Math.max(8, r), 6, 0, 0, 7); g.fill(); },
+  dust(g, t, x, y, a, k) { k = k || 1; for (let j = 0; j < 5; j++) { const p = (t * 1.7 + j / 5) % 1, r = (5 + p * 13) * k, X = x - p * 66 * k, Y = y - (4 + p * 16 + Math.sin(j * 3) * 5) * k, q = a * .85 * (1 - p) * Math.min(1, p * 6); g.fillStyle = `rgba(240,224,186,${q})`; g.strokeStyle = `rgba(138,106,69,${q * .8})`; g.lineWidth = 1.3; g.beginPath(); g.ellipse(X, Y, r, r * .78, 0, 0, 7); g.fill(); g.stroke(); } },
+  wind(g, t, x, y, a) { g.lineCap = 'round'; for (let j = 0; j < 6; j++) { const p = (t * 1.5 + j * .37) % 1, X = 470 - p * 640 + j * 20, Y = y + (j * 53 % 150) - 60, w = 50 + j % 3 * 22, q = a * .8 * Math.sin(p * Math.PI); g.strokeStyle = `rgba(251,246,234,${q})`; g.lineWidth = 3; g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + w * .5, Y - 5, X + w, Y); g.stroke(); } },
+  waves(g, A, t, Y, d, n) { Y.forEach((y, j) => { const o = ((t * 13 * (j % 2 ? 1 : -1) * d + j * 25) % 50 + 50) % 50; for (let x = -50; x < 450; x += 450) g.drawImage(A[n || 'wday'], x + o, y - 8 + Math.sin(t * 1.7 + j + y) * 3, 450, 100); }); },
+  plate(g, K, A, n, x, y, t) { const u = K.ez(t / .7); if (!u) return; g.save(); g.globalAlpha = u; g.translate(x, y); g.scale(1.25 - .25 * u, 1.25 - .25 * u); g.drawImage(A[n], -132, -46, 264, 92); g.restore(); }
 };
 
 /* 호천마을 호랑이 (부산진구) */
